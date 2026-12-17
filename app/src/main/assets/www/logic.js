@@ -54,8 +54,9 @@
           if (ovr === 0) { D.posted[key] = 'skip'; }
           else {
             const id = 'a' + rid + ym.replace('-', '');
-            D.tx[id] = { type: 'out', amt: r2(ovr != null ? ovr : r.amt), cat: r.cat, date: dueDate(ym, r.day),
+            D.tx[id] = { type: r.type === 'in' ? 'in' : 'out', amt: r2(ovr != null ? ovr : r.amt), cat: r.cat, date: dueDate(ym, r.day),
               note: r.name, rec: rid, auto: true, ts: now.getTime() };
+            if (r.type === 'in') D.tx[id].src = r.src || r.name;
             D.posted[key] = id; made.push(id);
           }
           if (r.ovr) delete r.ovr[ym];
@@ -117,7 +118,7 @@
   function upcoming(D, now) {
     const ym = ymOf(now), out = [];
     for (const [rid, r] of Object.entries(D.rec)) {
-      if (!r.active || (r.start && r.start > ym) || D.posted[rid + '|' + ym]) continue;
+      if (!r.active || r.type === 'in' || (r.start && r.start > ym) || D.posted[rid + '|' + ym]) continue;
       if (r.freq === 'y' && +ym.slice(5) !== +r.month) continue;
       const ovr = r.ovr && r.ovr[ym];
       if (ovr === 0) continue;
@@ -209,6 +210,13 @@
     if (env.notifyOff) A.push({ key: 'notif', sev: 'blue', title: 'Известията са изключени', action: 'notify',
       text: 'Без тях няма да получаваш напомняния за плащания и липсващ приход.' });
 
+    const F = forecast(D, now, 45);
+    if (F.hasWallet && F.balance < 0)
+      A.push({ key: 'wneg|' + dateStr(now), sev: 'red', title: 'Портфейлът е на минус', text: 'Наличност ' + fmt(F.balance) + '. Провери записите или въведи приход.' });
+    else if (F.firstNegative)
+      A.push({ key: 'wfut|' + F.firstNegative.date, sev: 'red', title: 'Портфейлът ще падне под нула',
+        text: 'На ' + F.firstNegative.date.split('-').reverse().join('.') + ' след „' + F.firstNegative.name + '“ наличността ще е ' + fmt(F.firstNegative.bal) + '.' });
+
     const order = { red: 0, amber: 1, blue: 2 };
     return A.sort((a, b) => order[a.sev] - order[b.sev]);
   }
@@ -218,17 +226,24 @@
     const P = [], hour = +D.settings.notifyHour || 9, nowMs = now.getTime(), ym = ymOf(now);
     const push = (atMs, title, text) => { if (atMs > nowMs) P.push({ id: 0, at: atMs, title, text }); };
 
+    /* Day of every scheduled movement, with the wallet balance after it. */
+    const F = forecast(D, now, 62);
+    for (const e of F.events) {
+      const bal = F.hasWallet ? ' Портфейл след това: ' + fmt(e.bal) + '.' : '';
+      if (e.type === 'in') push(at(e.date, hour), 'Влиза днес: ' + e.name + ' +' + fmt(e.amt), 'Записано автоматично по графика.' + bal);
+      else push(at(e.date, hour), 'Плаща се днес: ' + e.name + ' −' + fmt(e.amt), 'Записано автоматично по графика. Ако сумата е различна, поправи я в Касичка.' + bal);
+      if (e.yearly) { const [y, mo, d] = e.date.split('-').map(Number); push(at(dateStr(new Date(y, mo - 1, d - 7)), hour), 'След 7 дни: ' + e.name, fmt(e.amt) + ' — годишно плащане. Провери дали имаш заделени пари.'); }
+    }
+    if (F.firstNegative) push(at(F.firstNegative.date, hour) - 2 * 864e5 > nowMs ? at(F.firstNegative.date, hour) - 2 * 864e5 : at(F.firstNegative.date, hour),
+      'Портфейлът отива под нула', 'На ' + F.firstNegative.date.split('-').reverse().join('.') + ' след „' + F.firstNegative.name + '“ ще бъде ' + fmt(F.firstNegative.bal) + '.');
+    /* Weekly summary on the next two Sundays. */
+    for (let w = 0, d = new Date(now); w < 2; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() !== 0) continue;
+      const ds = dateStr(d), past = F.events.filter(e => e.date <= ds), b = F.hasWallet ? (past.length ? past[past.length - 1].bal : F.balance) : null;
+      push(at(ds, 19), 'Седмицата в Касичка', b != null ? 'Очакван портфейл: ' + fmt(b) + '. Отвори, за да видиш движенията и изключенията.' : 'Отвори, за да видиш движенията и изключенията.');
+      w++;
+    }
     for (const m of [ym, addMonths(ym, 1)]) {
-      for (const [rid, r] of Object.entries(D.rec)) {
-        if (!r.active || (r.start && r.start > m) || D.posted[rid + '|' + m]) continue;
-        if (r.freq === 'y' && +m.slice(5) !== +r.month) continue;
-        const ovr = r.ovr && r.ovr[m];
-        if (ovr === 0) continue;
-        const due = dueDate(m, r.day), [y, mo, d] = due.split('-').map(Number);
-        const prev = dateStr(new Date(y, mo - 1, d - 1));
-        if (r.freq === 'y') push(at(dateStr(new Date(y, mo - 1, d - 7)), hour), 'След 7 дни: ' + r.name, fmt(ovr != null ? ovr : r.amt) + ' — годишно плащане. Провери дали имаш заделени пари.');
-        push(at(prev, hour), 'Утре: ' + r.name, fmt(ovr != null ? ovr : r.amt) + ' — обичайно плащане. Ако тоя път е различна сума, отбележи го в Касичка.');
-      }
       const iDay = incomeDay(D, m);
       if (iDay && totals(D, m).inc === 0) {
         const chk = dueDate(m, Math.min(iDay + 2, dim(m)));
@@ -259,7 +274,7 @@
   function yearly(D, now) {
     const ym = ymOf(now), out = [];
     for (const [rid, r] of Object.entries(D.rec)) {
-      if (!r.active || r.freq !== 'y') continue;
+      if (!r.active || r.freq !== 'y' || r.type === 'in') continue;
       let m = ym.slice(0, 5) + pad(r.month);
       if (m < ym || (D.posted[rid + '|' + m] && m === ym)) m = (+ym.slice(0, 4) + 1) + '-' + pad(r.month);
       const months = (+m.slice(0, 4) - now.getFullYear()) * 12 + (+m.slice(5) - 1 - now.getMonth());
@@ -287,7 +302,49 @@
     return out;
   }
 
+  /* Wallet: the amount the user said he has, plus everything recorded after that moment. */
+  function walletBalance(D, now) {
+    const w = D.settings.wallet;
+    if (!w || w.amt == null) return null;
+    const today = dateStr(now);
+    let b = +w.amt;
+    for (const t of Object.values(D.tx)) {
+      if (!t.date || t.date > today) continue;
+      if (t.date < w.date || (t.date === w.date && (t.ts || 0) <= (w.ts || 0))) continue;
+      b += t.type === 'in' ? t.amt : -t.amt;
+    }
+    return r2(b);
+  }
+
+  /* Scheduled movements (income and expenses) after today, within `days`. */
+  function events(D, now, days) {
+    const out = [], today = dateStr(now), end = dateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+    for (let m = ymOf(now), g = 0; m <= end.slice(0, 7) && g < 14; m = addMonths(m, 1), g++) {
+      for (const [rid, r] of Object.entries(D.rec)) {
+        if (!r.active || (r.start && r.start > m) || D.posted[rid + '|' + m]) continue;
+        if (r.freq === 'y' && +m.slice(5) !== +r.month) continue;
+        const ovr = r.ovr && r.ovr[m];
+        if (ovr === 0) continue;
+        const date = dueDate(m, r.day);
+        if (date <= today || date > end) continue;
+        out.push({ rid, date, name: r.name, cat: r.cat, type: r.type === 'in' ? 'in' : 'out', amt: r2(ovr != null ? ovr : r.amt), yearly: r.freq === 'y' });
+      }
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1));
+  }
+
+  function forecast(D, now, days) {
+    const bal = walletBalance(D, now), ev = events(D, now, days || 45);
+    let b = bal == null ? 0 : bal, low = b, firstNegative = null;
+    for (const e of ev) {
+      b = r2(b + (e.type === 'in' ? e.amt : -e.amt)); e.bal = b;
+      if (b < low) low = b;
+      if (bal != null && b < 0 && !firstNegative) firstNegative = e;
+    }
+    return { hasWallet: bal != null, balance: bal, events: ev, end: r2(b), low: r2(low), firstNegative };
+  }
+
   root.K = { OUT, IN, SAVE, CAT, pad, ymOf, dateStr, dim, addMonths, dueDate, r2, empty, normalize, catchUp,
-    totals, history, incomeDay, expectedIncome, upcoming, alerts, plan, fmt, monthName, monthShort, yearly, freeToSpend, months };
+    totals, history, incomeDay, expectedIncome, upcoming, alerts, plan, fmt, monthName, monthShort, yearly, walletBalance, events, forecast, freeToSpend, months };
   if (typeof module !== 'undefined') module.exports = root.K;
 })(typeof window !== 'undefined' ? window : globalThis);

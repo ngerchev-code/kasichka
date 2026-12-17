@@ -87,7 +87,8 @@ test('notifications: reminders the day before, income check, all in the future',
   K.catchUp(D, now);
   const P = K.plan(D, now, K.alerts(D, now));
   assert.ok(P.every(p => p.at > now.getTime()));
-  assert.ok(P.some(p => p.title === 'Утре: Наем' && new Date(p.at).getDate() === 4 && new Date(p.at).getHours() === 9));
+  assert.ok(P.some(p => p.title.startsWith('Плаща се днес: Ток') && new Date(p.at).getDate() === 20 && new Date(p.at).getHours() === 9));
+  assert.ok(P.some(p => p.title.startsWith('Плаща се днес: Наем') && new Date(p.at).getMonth() === 0 && new Date(p.at).getDate() === 5));
   assert.ok(P.some(p => p.title === 'Няма записан приход' && new Date(p.at).getDate() === 12));
   assert.strictEqual(new Set(P.map(p => p.id)).size, P.length);
 });
@@ -119,6 +120,30 @@ test('free to spend per day', () => {
   // 2000 - 500 posted (rent+power) - 0 upcoming - 200 goal = 1300 over 11 days
   assert.strictEqual(f.free, 1300); assert.strictEqual(f.daysLeft, 11); assert.strictEqual(f.perDay, 118.18);
   assert.strictEqual(K.freeToSpend(K.empty(), new Date()), null);
+});
+
+test('virtual wallet: scheduled income and expenses move the balance', () => {
+  const D = base();
+  D.rec.s = { name: 'Заплата', cat: 'salary', amt: 2000, day: 10, active: true, start: '2026-12', type: 'in', src: 'Екосол' };
+  D.settings.wallet = { amt: 300, date: '2026-12-01', ts: new Date(2026, 11, 1, 8).getTime() };
+  K.catchUp(D, new Date(2026, 11, 12, 12));
+  // Dec: rent 400 (5th), salary +2000 (10th) posted; power 100 on 20th still ahead
+  assert.strictEqual(K.walletBalance(D, new Date(2026, 11, 12, 12)), 1900);
+  const sal = Object.values(D.tx).find(t => t.rec === 's');
+  assert.strictEqual(sal.type, 'in'); assert.strictEqual(sal.src, 'Екосол');
+  const F = K.forecast(D, new Date(2026, 11, 12, 12), 40);
+  assert.deepStrictEqual(F.events.map(e => e.name + e.bal), ['Ток1800', 'Наем1400', 'Заплата3400', 'Ток3300']);
+  assert.ok(!K.upcoming(D, new Date(2026, 11, 12)).some(u => u.rid === 's'), 'income is not an upcoming expense');
+  const P = K.plan(D, new Date(2026, 11, 12, 12), []);
+  assert.ok(P.some(p => p.title.startsWith('Влиза днес: Заплата +2000') && p.text.includes('3400')));
+});
+
+test('wallet going below zero is flagged ahead of time', () => {
+  const D = base();
+  D.settings.wallet = { amt: 450, date: '2026-12-01', ts: 0 };
+  K.catchUp(D, new Date(2026, 11, 6));
+  const A = K.alerts(D, new Date(2026, 11, 6));
+  assert.ok(A.some(a => a.key === 'wfut|2026-12-20' && a.sev === 'red'));
 });
 
 console.log(n + ' checks passed');

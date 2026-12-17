@@ -28,7 +28,7 @@
   const at = (ds, hour) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d, hour, 0, 0).getTime(); };
 
   function empty() {
-    return { v: 1, tx: {}, rec: {}, budgets: {}, goals: {}, posted: {}, seen: {},
+    return { v: 1, tx: {}, rec: {}, budgets: {}, goals: {}, posted: {}, seen: {}, notified: {},
       settings: { incomeDay: null, expectedIncome: null, savingsTarget: 20, notifyHour: 9, idleDays: 7 } };
   }
   function normalize(d) {
@@ -162,7 +162,7 @@
       const n = (CAT[k] || {}).name || k;
       if (v > lim) A.push({ key: 'bud|' + ym + '|' + k + '|over', sev: 'red', title: n + ': лимитът е надвишен',
         text: 'Похарчени ' + fmt(v) + ' при лимит ' + fmt(lim) + ' (+' + fmt(v - lim) + ').' });
-      else A.push({ key: 'bud|' + ym + '|' + k + '|80', sev: 'amber', title: n + ': над 80% от лимита',
+      else A.push({ key: 'bud|' + ym + '|' + k + '|80', sev: 'blue', title: n + ': над 80% от лимита',
         text: 'Остават ' + fmt(lim - v) + ' от ' + fmt(lim) + ' за месеца.' });
     }
 

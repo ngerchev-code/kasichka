@@ -1,7 +1,9 @@
 package com.ngerchev.kasichka;
 
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.graphics.Color;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -108,6 +110,32 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         super.onRequestPermissionsResult(code, perms, results);
         if (web != null) web.evaluateJavascript("window.onPerm&&window.onPerm()", null);
+    }
+
+    void setBars(String color) {
+        try {
+            int c = Color.parseColor(color);
+            getWindow().setStatusBarColor(c);
+            getSharedPreferences(Notifier.PREFS, 0).edit().putInt("accent", c).apply();
+        } catch (Exception ignored) { }
+    }
+
+    /** Switches the launcher icon (one activity-alias per theme) when the app leaves the screen. */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        String want = getSharedPreferences(Notifier.PREFS, 0).getString("icon", null);
+        if (want == null) return;
+        String[] all = {"Emerald", "Night", "Sunset"};
+        PackageManager pm = getPackageManager();
+        for (String n : all) {
+            boolean on = n.equalsIgnoreCase(want);
+            ComponentName cn = new ComponentName(this, getPackageName() + ".Launcher" + n);
+            int state = on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            try {
+                if (pm.getComponentEnabledSetting(cn) != state) pm.setComponentEnabledSetting(cn, state, PackageManager.DONT_KILL_APP);
+            } catch (Exception ignored) { }
+        }
     }
 
     void share(String text) {

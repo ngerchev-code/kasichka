@@ -35,6 +35,16 @@ public class Bridge {
 
     @JavascriptInterface public int api() { return WebUpdater.BRIDGE_API; }
 
+    /** Status bar colour of the chosen theme, e.g. "#0A6B58". */
+    @JavascriptInterface public void setBars(String color) {
+        a.runOnUiThread(() -> a.setBars(color));
+    }
+
+    /** Launcher icon of the chosen theme: emerald, night or sunset. Applied when the app goes to the background. */
+    @JavascriptInterface public void setIcon(String name) {
+        prefs().edit().putString("icon", name).apply();
+    }
+
     @JavascriptInterface public void checkUpdates() { a.checkUpdates(true); }
 
     @JavascriptInterface public void applyUpdate() { a.applyUpdate(); }

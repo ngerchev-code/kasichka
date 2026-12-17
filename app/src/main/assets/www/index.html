@@ -15,8 +15,8 @@
 @font-face{font-family:Inter;font-weight:500;src:url(file:///android_asset/www/fonts/inter-latin-500-normal.woff2) format("woff2"),url(fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
 @font-face{font-family:Inter;font-weight:600;src:url(file:///android_asset/www/fonts/inter-cyrillic-600-normal.woff2) format("woff2"),url(fonts/inter-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 @font-face{font-family:Inter;font-weight:600;src:url(file:///android_asset/www/fonts/inter-latin-600-normal.woff2) format("woff2"),url(fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
-:root{--bg:#fff;--ink:#0b0f1a;--mute:#5a6275;--zone:#eef2ff;--line:#dde3f3;--co:#1240e0;--co2:#0b2fb0;--up:#0a7a45;--dn:#c4301c;--warn:#f2a900;--amb:#8a5a00;--ambz:#fff6dc;--redz:#fff0ed;--bluez:#eef2ff}
-@media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--ink:#eef1fa;--mute:#9aa3b8;--zone:#141a2e;--line:#232b45;--co2:#8aa4ff;--up:#4fd394;--dn:#ff7a66;--amb:#ffc94d;--ambz:#2a2310;--redz:#2c1512;--bluez:#141a2e}}
+:root{--bg:#f1edfb;--card:#fff;--ink:#1a1033;--mute:#6b6485;--zone:#f1edfb;--line:#e3ddf3;--co:#5b2ee8;--co2:#4a1fd0;--up:#0a8a55;--dn:#d2334a;--warn:#f5b800;--amb:#8a5a00;--ambz:#fff6dc;--redz:#fff0f2;--bluez:#f1edfb;--sh:0 1px 2px rgba(40,20,110,.06),0 6px 20px rgba(40,20,110,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#110c22;--card:#1b1435;--ink:#eeeafb;--mute:#a49cc2;--zone:#241b45;--line:#2e2552;--co2:#b9a4ff;--up:#4fd394;--dn:#ff7a8a;--amb:#ffc94d;--ambz:#2a2310;--redz:#2c1220;--bluez:#241b45;--sh:none}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
 body{padding-bottom:84px}
@@ -25,13 +25,17 @@ h2{font-size:19px;margin:0 0 8px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{padding:0 16px}
-.card{background:var(--zone);border-radius:18px;padding:16px;margin:14px 0}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:14px 0;box-shadow:var(--sh)}
 .mute{color:var(--mute);font-size:14px}
 .empty{color:var(--mute);text-align:center;padding:18px 8px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* top */
-.top{background:var(--co);color:#fff;padding:10px 0 20px}
+.top{position:relative;overflow:hidden;color:#fff;padding:10px 0 22px;border-radius:0 0 30px 30px;background:radial-gradient(circle at 88% 8%,rgba(214,102,255,.6),transparent 42%),radial-gradient(circle at 6% 96%,rgba(90,170,255,.35),transparent 46%),linear-gradient(145deg,#1f0e5e 0%,#4421c9 52%,#7b36ee 100%)}
+.top .wrap{position:relative;z-index:1}
+.deco{position:absolute;right:-70px;top:-50px;width:300px;height:300px;opacity:.16;pointer-events:none}
+.free{margin-top:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.free b{font:700 20px Onest,sans-serif;white-space:nowrap}
 .bar{display:flex;align-items:center;gap:10px;height:48px}
 .bar h1{font-size:22px;margin:0;flex:1}
 .logo{width:36px;height:36px;flex:none}
@@ -72,9 +76,9 @@ button{cursor:pointer}
 .al b{display:block;font-weight:600}
 .al.red{background:var(--redz);border-color:var(--dn)}.al.amber{background:var(--ambz);border-color:var(--warn)}.al.blue{background:var(--bluez);border-color:var(--co)}
 .al .go{margin-top:6px;background:var(--co);color:#fff;border:0;border-radius:10px;height:40px;padding:0 14px;font-weight:600}
-.search{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--zone);font-size:16px;margin-top:14px}
+.search{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card);font-size:16px;margin-top:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
-.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;height:38px;font-size:14px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;height:38px;font-size:14px}
 .chip.on{background:var(--co);border-color:var(--co);color:#fff}
 .day{font-size:13px;color:var(--mute);margin:16px 0 0;font-weight:600}
 .btn{height:48px;border:0;border-radius:14px;padding:0 18px;font-weight:600;background:var(--co);color:#fff}
@@ -88,7 +92,7 @@ button{cursor:pointer}
 .bud{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .bud:last-child{border-bottom:0}
 .rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.rule div{background:var(--bg);border-radius:12px;padding:10px}
+.rule div{background:var(--zone);border-radius:12px;padding:10px}
 .rule b{display:block;font:600 17px Onest}
 .goal h3{margin:0;font-size:18px}
 .gtop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -100,42 +104,59 @@ button{cursor:pointer}
 .sw input{width:96px;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px;text-align:end}
 
 /* nav, fab, sheets */
-nav.bn{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
+nav.bn{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
 nav.bn button{background:none;border:0;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--mute)}
 nav.bn svg{width:24px;height:24px;padding:0 4px;box-sizing:content-box;border-radius:99px;height:24px}
 nav.bn button.on{color:var(--co2);font-weight:600}
 nav.bn button.on svg{background:var(--zone);padding:4px 18px}
-.fab{position:fixed;right:16px;bottom:84px;width:60px;height:60px;border-radius:18px;border:0;background:var(--co);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(18,64,224,.4);z-index:6}
+.fab{position:fixed;right:16px;bottom:84px;width:60px;height:60px;border-radius:18px;border:0;background:var(--co);color:#fff;font-size:30px;box-shadow:0 8px 22px rgba(91,46,232,.45);z-index:6}
 .scrim{position:fixed;inset:0;background:rgba(5,8,20,.5);z-index:10;display:none}
 .scrim.on{display:block}
-.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px 18px;z-index:11;transform:translateY(105%);transition:transform .22s;max-height:92vh;overflow:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 18px;z-index:11;transform:translateY(105%);transition:transform .22s;max-height:92vh;overflow:auto}
 .sheet.on{transform:none}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--zone);border-radius:14px;padding:4px;margin-bottom:8px}
 .seg button{height:42px;border:0;border-radius:11px;background:none;font-weight:600}
-.seg button.on{background:var(--bg);color:var(--co2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.seg button.on{background:var(--card);color:var(--co2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .fld input.amtIn{height:64px;font:700 30px Onest}
 .acts{display:flex;gap:10px;margin-top:14px}.acts .btn{flex:1}
 .err{color:var(--dn);font-size:14px;min-height:20px}
 .pop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,20,.55)}
 .pop.on{display:flex}
-.pop .box{background:var(--bg);border-radius:24px;padding:20px;width:100%;max-height:85vh;overflow:auto;animation:in .2s}
+.pop .box{background:var(--card);border-radius:24px;padding:20px;width:100%;max-height:85vh;overflow:auto;animation:in .2s}
 @keyframes in{from{transform:scale(.94);opacity:0}}
 .pop h2{font-size:22px}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .qa button{height:56px;border:0;border-radius:16px;font:600 17px Onest,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
-.qa .o{background:#fff;color:#0b2fb0}.qa .i{background:#f5b800;color:#0b0f1a}
+.qa .o{background:#fff;color:#4a1fd0}.qa .i{background:#f5b800;color:#0b0f1a}
 .qa b{font-size:24px;line-height:1}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px}
-.cats button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 4px;min-height:70px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;line-height:1.2;text-align:center}
+.cats button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;min-height:70px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;line-height:1.2;text-align:center}
 .cats button i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:600 13px Onest;font-style:normal}
 .cats button.on{border:2px solid var(--co);background:var(--zone);font-weight:600}
 .freq{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}
 .freq button{flex:none;border:0;background:var(--zone);border-radius:12px;padding:8px 12px;font-size:14px;min-height:44px;text-align:start}
 .freq button b{font-family:Onest;margin-inline-start:6px}
 .more2{background:none;border:0;color:var(--co2);font-weight:600;min-height:40px;padding:0}
-.upd{background:var(--co);color:#fff;border-radius:16px;padding:14px;margin:14px 0;display:flex;gap:12px;align-items:center}
-.upd div{flex:1}.upd button{background:#fff;color:#0b2fb0;border:0;border-radius:12px;height:44px;padding:0 14px;font-weight:700}
+.upd{background:linear-gradient(135deg,#4421c9,#7b36ee);color:#fff;border-radius:16px;padding:14px;margin:14px 0;display:flex;gap:12px;align-items:center}
+.upd div{flex:1}.upd button{background:#fff;color:#4a1fd0;border:0;border-radius:12px;height:44px;padding:0 14px;font-weight:700}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:170px;margin-top:10px}
+.bm{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.bp{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}
+.bp i{width:42%;border-radius:6px 6px 2px 2px;min-height:2px}.bp .bi{background:#0a8a55}.bp .be{background:var(--co)}
+.bm span{font-size:12px;color:var(--mute)}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+.kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.kpi div{background:var(--zone);border-radius:14px;padding:10px 12px}.kpi b{display:block;font:700 19px Onest}
+.dif{font-weight:600;font-size:13px}.dif.up{color:var(--dn)}.dif.dn{color:var(--up)}
+.lock{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;background:radial-gradient(circle at 85% 10%,rgba(214,102,255,.55),transparent 45%),linear-gradient(150deg,#1f0e5e,#4421c9 60%,#7b36ee)}
+.lock.on{display:flex}
+.lock h2{font-size:22px;margin:0}.lock p{margin:0;opacity:.85;font-size:14px;text-align:center;padding:0 24px;min-height:20px}
+.dots{display:flex;gap:14px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 26px Onest}
+.pad button.t{background:none;font-size:22px}
+.lock .fg{background:none;border:0;color:#fff;opacity:.8;min-height:44px;text-decoration:underline}
 .snack{position:fixed;left:16px;right:16px;bottom:156px;background:#0b0f1a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:12;visibility:hidden;opacity:0;transform:translateY(20px);transition:opacity .2s,transform .2s,visibility .2s}
 .snack.on{transform:none;visibility:visible;opacity:1}
 .snack button{background:none;border:0;color:#9fb3ff;font-weight:700;min-height:44px}
@@ -144,11 +165,13 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
 <body>
 
 <header class="top">
+ <svg class="deco" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><circle cx="150" cy="150" r="60"/><circle cx="150" cy="150" r="95"/><circle cx="150" cy="150" r="130"/><path d="M40 260 L260 40" stroke-width="10" stroke-linecap="round"/></g></svg>
  <div class="wrap">
   <div class="bar">
-   <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#061650"/><stop offset="1" stop-color="#1446F0"/></linearGradient></defs><rect width="108" height="108" rx="26" fill="url(#lg)"/><path d="M74.55,47.79 A24,24 0 1,1 60.21,33.45" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M41,66 L41,60 Q41,58 43,58 Q45,58 45,60 L45,66 Z M50,66 L50,54 Q50,52 52,52 Q54,52 54,54 L54,66 Z" fill="#fff" fill-opacity=".72"/><path d="M59,66 L59,48 Q59,46 61,46 Q63,46 63,48 L63,66 Z" fill="#fff"/><path d="M61,46 L76.5,30.5" stroke="#F5B800" stroke-width="5" stroke-linecap="round"/><path d="M70,27 L82,24 L79,36 Z" fill="#F5B800"/></svg>
+   <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f0e5e"/><stop offset=".55" stop-color="#4421c9"/><stop offset="1" stop-color="#8a3df0"/></linearGradient></defs><rect width="108" height="108" rx="26" fill="url(#lg)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><g transform="translate(54 54) scale(.86) translate(-55 -51.5)"><path d="M74.55,47.79 A24,24 0 1,1 60.21,33.45" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M41,66 L41,60 Q41,58 43,58 Q45,58 45,60 L45,66 Z M50,66 L50,54 Q50,52 52,52 Q54,52 54,54 L54,66 Z" fill="#fff" fill-opacity=".72"/><path d="M59,66 L59,48 Q59,46 61,46 Q63,46 63,48 L63,66 Z" fill="#fff"/><path d="M61,46 L76.5,30.5" stroke="#f5b800" stroke-width="5" stroke-linecap="round"/><path d="M70,27 L82,24 L79,36 Z" fill="#f5b800"/></g></svg>
    <h1 id="ttl">Касичка</h1>
    <button class="bell" id="bell" aria-label="Сигнали"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><b id="bellN" hidden>0</b></button>
+   <button class="bell" id="gear" aria-label="Настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
   </div>
   <div id="monthBox">
    <div class="mon"><button id="mPrev" aria-label="Предишен месец">‹</button><b id="mName"></b><button id="mNext" aria-label="Следващ месец">›</button></div>
@@ -162,6 +185,7 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
     </div>
     <div class="rate"><i id="rateBar"></i></div>
     <div class="ratet" id="rateTxt"></div>
+    <div class="free" id="free" hidden><span id="freeT"></span><b id="freeV"></b></div>
    </div>
    <div class="qa"><button class="o" id="qaOut"><b>−</b> Разход</button><button class="i" id="qaIn"><b>+</b> Приход</button></div>
   </div>
@@ -213,6 +237,17 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
   <button class="btn wide" id="newGoal">+ Нова цел</button>
  </section>
 
+ <section class="view" id="v-stat">
+  <div class="card"><h2>Последните 6 месеца</h2>
+   <div class="bars" id="barsM"></div>
+   <div class="leg"><span><i style="background:#0a8a55"></i>Приходи</span><span><i style="background:var(--co)"></i>Разходи и спестено</span></div>
+   <div class="kpi" id="kpi"></div>
+  </div>
+  <div class="card"><h2>Този месец спрямо обичайното</h2><div class="mute">Сравнение със средното от последните месеци.</div><div id="cmp"></div></div>
+  <div class="card"><h2>Най-големи разходи този месец</h2><div id="topX"></div></div>
+  <div class="card"><h2>Годишни плащания</h2><div class="mute">Винетка, застраховки, данъци — заделяй по малко всеки месец.</div><div id="yearList"></div></div>
+ </section>
+
  <section class="view" id="v-set">
   <div class="card"><h2>Известия</h2>
    <div id="notifState" class="mute"></div>
@@ -224,6 +259,14 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
    <div class="sw"><div><b>Цел за спестяване, %</b><div class="mute">Сигнал след 25-о, ако си под нея</div></div><input id="sRate" inputmode="numeric"></div>
    <div class="sw"><div><b>Час на известията</b><div class="mute">Напомняния и дневен сигнал</div></div><input id="sHour" inputmode="numeric"></div>
    <div class="sw"><div><b>Дни без записи</b><div class="mute">След толкова дни те питам за изключения</div></div><input id="sIdle" inputmode="numeric"></div>
+  </div>
+  <div class="card"><h2>Заключване с ПИН</h2>
+   <div class="mute" id="pinState"></div>
+   <div class="acts"><button class="btn ghost" id="pinBtn"></button></div>
+  </div>
+  <div class="card"><h2>Експорт за Excel</h2>
+   <div class="mute">Всички записи като таблица (CSV) — отваря се директно в Excel и Google Sheets.</div>
+   <div class="acts"><button class="btn ghost" id="csvBtn">Експортирай</button></div>
   </div>
   <div class="card"><h2>Архив</h2>
    <div class="mute">Данните стоят само на телефона. Пази архив — в имейл, Drive или Viber до себе си.</div>
@@ -243,7 +286,7 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
  <button data-go="ops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Операции</button>
  <button data-go="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Обичайни</button>
  <button data-go="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>План</button>
- <button data-go="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 2z"/></svg>Настройки</button>
+ <button data-go="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Анализ</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -273,11 +316,13 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
  <div class="grab"></div>
  <h2 id="recTitle">Обичаен разход</h2>
  <form id="recForm">
-  <div class="fld"><label for="rName">Име</label><input id="rName" placeholder="напр. Наем, Ток, Лизинг" autocomplete="off"></div>
+  <div class="seg" id="rFreq"><button type="button" data-fr="m" class="on">Всеки месец</button><button type="button" data-fr="y">Веднъж годишно</button></div>
+  <div class="fld"><label for="rName">Име</label><input id="rName" placeholder="напр. Наем, Ток, Винетка" autocomplete="off"></div>
   <div class="two">
    <div class="fld"><label for="rAmt">Обичайна сума, €</label><input id="rAmt" inputmode="decimal" autocomplete="off"></div>
    <div class="fld"><label for="rDay">Ден от месеца</label><input id="rDay" inputmode="numeric" placeholder="1–31"></div>
   </div>
+  <div class="fld" id="rMonthBox" hidden><label for="rMonth">Месец на плащане</label><select id="rMonth"></select></div>
   <div class="fld"><label for="rCat">Категория</label><select id="rCat"></select></div>
   <button type="button" class="more" id="paidLink" hidden></button>
   <div id="ovrBox" hidden>
@@ -318,6 +363,14 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
 
 <div class="pop" id="pop" role="alertdialog" aria-labelledby="popT">
  <div class="box"><h2 id="popT">Внимание</h2><div id="popList"></div><button class="btn wide" id="popOk">Разбрах</button></div>
+</div>
+
+<div class="lock" id="lock" role="dialog" aria-label="Заключено">
+ <h2 id="lockT">Въведи ПИН</h2>
+ <div class="dots" id="lockD"><i></i><i></i><i></i><i></i></div>
+ <p id="lockM"></p>
+ <div class="pad" id="pad"></div>
+ <button class="fg" id="lockF">Забравен ПИН</button>
 </div>
 
 <div class="snack" id="snack"><span id="snackT"></span><button id="snackU">Върни</button></div>
@@ -362,6 +415,7 @@ function showNew(force){
 function openPop(t,h){$('#popT').textContent=t;$('#popList').innerHTML=h;$('#pop').classList.add('on')}
 $('#popOk').onclick=()=>$('#pop').classList.remove('on');
 $('#bell').onclick=()=>showNew(true);
+$('#gear').onclick=()=>go('set');
 
 /* ---------- render ---------- */
 function render(){
@@ -371,6 +425,8 @@ function render(){
  $('#inc').textContent=m$(T.inc);$('#exp').textContent=m$(T.exp);$('#sav').textContent=m$(T.sav);
  if(T.inc>0){const r=Math.max(0,(T.inc-T.exp)/T.inc*100),tg=+D.settings.savingsTarget||20;$('#rateBar').style.width=Math.min(100,r)+'%';$('#rateTxt').textContent='Остават '+r.toFixed(0)+'% от приходите · цел '+tg+'%'}
  else{$('#rateBar').style.width='0';$('#rateTxt').textContent=cur?'Още няма въведен приход за месеца.':'Няма приход за този месец.'}
+ const F=cur?K.freeToSpend(D,now()):null;$('#free').hidden=!F;
+ if(F){$('#freeT').textContent=F.free>=0?'Свободни до края на месеца'+(F.estimated?' (по очаквания приход)':'')+': '+m$(F.free):'Недостиг до края на месеца';$('#freeV').textContent=F.free>=0?m$(F.perDay)+' / ден':m$(F.free)}
  const n=ALERTS.filter(a=>a.sev!=='blue').length;$('#bellN').hidden=!n;$('#bellN').textContent=n;
 
  $('#homeAlerts').innerHTML=ALERTS.slice(0,4).map(alertHtml).join('')+(ALERTS.length>4?`<button class="more" id="allAl">Всички ${ALERTS.length} сигнала ›</button>`:'');
@@ -395,12 +451,13 @@ function render(){
  $('#opsList').innerHTML=h||'<div class="empty">Няма записи за този месец и филтър.</div>';
  $('#opsF').innerHTML=[['all','Всички'],['manual','Изключения'],['auto','Обичайни'],['in','Приходи'],['save','Спестявания']].map(([k,n])=>`<button class="chip${opsFilter===k?' on':''}" data-f="${k}">${n}</button>`).join('');
 
- const recs=Object.entries(D.rec).filter(([,r])=>r.active).sort((a,b)=>a[1].day-b[1].day);
- $('#recTotal').textContent=recs.length?m$(recs.reduce((s,[,r])=>s+r.amt,0))+' на месец':'';
+ const recs=Object.entries(D.rec).filter(([,r])=>r.active&&r.freq!=='y').sort((a,b)=>a[1].day-b[1].day);
+ const yrs=K.yearly(D,now());
+ $('#recTotal').innerHTML=(recs.length?esc(m$(recs.reduce((s,[,r])=>s+r.amt,0)))+' на месец':'')+(yrs.length?'<div class="mute" style="font-size:14px;font-weight:400;margin-top:4px">+ годишни '+esc(m$(yrs.reduce((s,y)=>s+y.amt,0)))+' · заделяй '+esc(m$(yrs.reduce((s,y)=>s+y.perMonth,0)))+' на месец</div>':'');
  const ymNow=K.ymOf(now());
- $('#recList').innerHTML=recs.length?'<div class="card">'+recs.map(([id,r])=>{const p=D.posted[id+'|'+ymNow];const t=p&&p!=='skip'?D.tx[p]:null;
+ $('#recList').innerHTML=(recs.length?'<div class="card">'+recs.map(([id,r])=>{const p=D.posted[id+'|'+ymNow];const t=p&&p!=='skip'?D.tx[p]:null;
   const st=p==='skip'?'този месец — без плащане':t?'платено '+fdate(t.date)+(t.amt!==r.amt?' · '+m$(t.amt):''):p?'изтрито за този месец':'предстои на '+Math.min(r.day,K.dim(ymNow))+'-о'+(r.ovr&&r.ovr[ymNow]!=null?' · '+m$(r.ovr[ymNow]):'');
-  return `<button class="tap" data-rec="${esc(id)}"><div class="row"><div class="ic" style="background:${(K.CAT[r.cat]||{}).col}">${r.day}</div><div class="t"><b>${esc(r.name)}</b><span class="mute">${esc(st)}</span></div><div class="amt">${m$(r.amt)}</div></div></button>`}).join('')+'</div>':'<div class="card empty">Добави разходите, които плащаш всеки месец. Те ще се записват сами, а ти ще въвеждаш само изключенията.</div>';
+  return `<button class="tap" data-rec="${esc(id)}"><div class="row"><div class="ic" style="background:${(K.CAT[r.cat]||{}).col}">${r.day}</div><div class="t"><b>${esc(r.name)}</b><span class="mute">${esc(st)}</span></div><div class="amt">${m$(r.amt)}</div></div></button>`}).join('')+'</div>':(yrs.length?'':'<div class="card empty">Добави разходите, които плащаш всеки месец. Те ще се записват сами, а ти ще въвеждаш само изключенията.</div>'))+(yrs.length?'<h2 style="margin-top:20px">Годишни</h2><div class="card">'+yrs.map(yearRow).join('')+'</div>':'');
 
  $('#budList').innerHTML=K.OUT.map(([k,n])=>`<div class="bud"><div><div>${esc(n)}</div><div class="mute">${m$(T.by[k]||0)} този месец</div></div><input inputmode="decimal" data-bud="${k}" aria-label="Лимит ${esc(n)}" placeholder="—" value="${D.budgets[k]??''}"></div>`).join('');
  let need=0,want=0;for(const [k,v] of Object.entries(T.by))(((K.CAT[k]||{}).kind==='need')?need+=v:want+=v);
@@ -412,9 +469,25 @@ function render(){
  const off=notifyOff();
  $('#notifState').textContent=A?(off?'Изключени — няма да получаваш напомняния.':'Включени. Получаваш напомняне ден преди всяко обичайно плащане, сигнал при липсващ приход и дневно резюме при отклонения.'):'Известията работят в приложението на телефона.';
  $('#permBtn').hidden=!off;
+ $('#pinState').textContent=D.settings.pin?'Включено. Приложението се заключва при отваряне и след 1 минута във фона.':'Изключено. Защити данните си с 4-цифрен ПИН.';$('#pinBtn').textContent=D.settings.pin?'Премахни ПИН':'Задай ПИН';
+ if(view==='stat')renderStat();
  const S=D.settings;
  setV('#sIncDay',S.incomeDay??'');setV('#sIncAmt',S.expectedIncome??'');setV('#sRate',S.savingsTarget);setV('#sHour',S.notifyHour);setV('#sIdle',S.idleDays);
  try{$('#ver').textContent=A?'Касичка '+A.version()+' · интерфейс '+(A.webVersion?A.webVersion():'—'):'Касичка'}catch(e){}
+}
+function yearRow(y){return `<button class="tap" data-rec="${esc(y.rid)}"><div class="row"><div class="ic" style="background:${(K.CAT[y.cat]||{}).col}">${esc((w=>w[0].toUpperCase()+w.slice(1,3))(K.monthShort(+y.date.slice(5,7))))}</div><div class="t"><b>${esc(y.name)}</b><span class="mute">${fdate(y.date)} · заделяй ${m$(y.perMonth)}/мес.</span></div><div class="amt">${m$(y.amt)}</div></div></button>`}
+function renderStat(){
+ const M=K.months(D,now(),6),mx=Math.max(1,...M.map(m=>Math.max(m.inc,m.exp+m.sav)));
+ $('#barsM').innerHTML=M.map(m=>`<div class="bm"><div class="bp"><i class="bi" style="height:${m.inc/mx*100}%"></i><i class="be" style="height:${(m.exp+m.sav)/mx*100}%"></i></div><span>${esc(K.monthShort(+m.ym.slice(5)).slice(0,3))}</span></div>`).join('');
+ const full=M.slice(0,-1).filter(m=>m.inc>0),avgS=full.length?full.reduce((s,m)=>s+m.inc-m.exp,0)/full.length:null,avgE=full.length?full.reduce((s,m)=>s+m.exp,0)/full.length:null;
+ $('#kpi').innerHTML=full.length?`<div><span class="mute">Средно спестяваш</span><b>${m$(avgS)}</b><span class="mute">на месец</span></div><div><span class="mute">За година при това темпо</span><b>${m$(avgS*12)}</b><span class="mute">средно харчиш ${m$(avgE)}/мес.</span></div>`:'<div style="grid-column:1/-1" class="mute">Средните стойности се появяват след първия пълен месец с приход.</div>';
+ const ym=K.ymOf(now()),T=K.totals(D,ym),H=K.history(D,ym),keys=[...new Set([...Object.keys(T.by),...Object.keys(H.by)])];
+ $('#cmp').innerHTML=H.months?keys.map(k=>({k,v:T.by[k]||0,a:H.by[k]||0})).sort((a,b)=>(b.v-b.a)-(a.v-a.a)).map(x=>{const d=x.a?Math.round((x.v/x.a-1)*100):null;
+  return `<div class="row"><div class="ic" style="background:${(K.CAT[x.k]||{}).col||'#6b6485'}">${esc(((K.CAT[x.k]||{}).name||'?').slice(0,1))}</div><div class="t"><b>${esc((K.CAT[x.k]||{}).name||x.k)}</b><span class="mute">средно ${m$(x.a)}</span></div><div class="amt">${m$(x.v)}<br>${d==null?'<span class="dif up">ново</span>':`<span class="dif ${d>0?'up':'dn'}">${d>0?'+':''}${d}%</span>`}</div></div>`}).join(''):'<div class="empty">Сравнението се появява, когато има поне един предишен месец със записи.</div>';
+ const top=Object.values(D.tx).filter(t=>t.type==='out'&&t.cat!=='save'&&t.date.slice(0,7)===ym).sort((a,b)=>b.amt-a.amt).slice(0,5);
+ $('#topX').innerHTML=top.length?top.map(t=>`<div class="row"><div class="ic" style="background:${(K.CAT[t.cat]||{}).col}">${esc(((K.CAT[t.cat]||{}).name||'?').slice(0,1))}</div><div class="t"><b>${esc(t.note||(K.CAT[t.cat]||{}).name)}</b><span class="mute">${esc((K.CAT[t.cat]||{}).name||'')} · ${fdate(t.date)}</span></div><div class="amt">${m$(t.amt)}</div></div>`).join(''):'<div class="empty">Няма разходи този месец.</div>';
+ const yrs=K.yearly(D,now());
+ $('#yearList').innerHTML=yrs.length?yrs.map(yearRow).join('')+`<div class="mute" style="margin-top:8px">Общо заделяй <b>${m$(yrs.reduce((s,y)=>s+y.perMonth,0))}</b> на месец — сумата вече е извадена от свободните пари.</div>`:'<div class="empty">Добави годишно плащане от „Обичайни“ → „+“ → „Веднъж годишно“.</div>';
 }
 function setV(s,v){const e=$(s);if(document.activeElement!==e)e.value=v}
 function rowHtml([id,t]){const c=K.CAT[t.cat]||{name:t.cat,col:'#5a6275'};const cls=t.type==='in'?'in':t.cat==='save'?'sv':'';
@@ -427,9 +500,9 @@ function goalCard(id,g){const left=Math.max(0,g.target-g.saved),p=g.target?Math.
  <div class="gact"><input inputmode="decimal" id="dep-${esc(id)}" placeholder="Сума, €" aria-label="Сума"><button class="btn" data-dep="${esc(id)}">Внеси</button><button class="btn ghost" data-wd="${esc(id)}">Изтегли</button></div></div>`}
 
 /* ---------- navigation ---------- */
-const TITLES={home:'Касичка',ops:'Операции',rec:'Обичайни разходи',plan:'План',set:'Настройки'};
+const TITLES={home:'Касичка',ops:'Операции',rec:'Обичайни разходи',stat:'Анализ',plan:'План',set:'Настройки'};
 function go(v){view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav.bn button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
- $('#ttl').textContent=TITLES[v];$('#monthBox').hidden=!(v==='home'||v==='ops');$('#fab').hidden=v==='set'||v==='home';scrollTo(0,0)}
+ $('#ttl').textContent=TITLES[v];$('#monthBox').hidden=!(v==='home'||v==='ops');$('#fab').hidden=v==='set'||v==='home'||v==='stat';if(v==='stat')renderStat();scrollTo(0,0)}
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('#allAl')){showNew(true);return}
@@ -456,7 +529,8 @@ function openSheet(s){$('#scrim').classList.add('on');s.classList.add('on')}
 function closeSheets(){$$('.sheet').forEach(s=>s.classList.remove('on'));$('#scrim').classList.remove('on');document.activeElement&&document.activeElement.blur()}
 window.onBack=()=>{if($('#pop').classList.contains('on')){$('#pop').classList.remove('on');return true}
  if($$('.sheet.on').length){closeSheets();return true}if(view!=='home'){go('home');return true}return false};
-window.onResumeApp=()=>sync(true);
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now()});
+window.onResumeApp=()=>{if(D.settings.pin&&hiddenAt&&Date.now()-hiddenAt>60000)lockApp();sync(!$('#lock').classList.contains('on'))};
 window.onPerm=()=>sync(false);
 
 let txCat='food';
@@ -494,11 +568,16 @@ $('#txForm').onsubmit=e=>{e.preventDefault();const a=num($('#txAmt').value);
  change(()=>{D.tx[id]=Object.assign({},old,{type:txType,amt:a,cat:txCat,date:$('#txDate').value,note:$('#txNote').value.trim().slice(0,80),ts:old.ts||Date.now()})},editTx?'Запазено':'Записано: '+(txType==='in'?'+':'−')+m$(a))};
 $('#txDel').onclick=()=>{const id=editTx,old=D.tx[id];closeSheets();change(()=>delete D.tx[id],old.auto?'Отбелязано: без плащане този месец.':'Записът е изтрит.',()=>change(()=>D.tx[id]=old))};
 
+let rFreq='m';
+function setFreq(f){rFreq=f;$$('#rFreq button').forEach(b=>b.classList.toggle('on',b.dataset.fr===f));$('#rMonthBox').hidden=f!=='y';$('label[for=rDay]').textContent=f==='y'?'Ден':'Ден от месеца'}
+$('#rFreq').onclick=e=>{const b=e.target.closest('[data-fr]');if(b)setFreq(b.dataset.fr)};
+$('#rMonth').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${K.monthShort(i+1)}</option>`).join('');
 function openRec(id){editRec=id;const r=id?D.rec[id]:null,ym=K.ymOf(now());
+ setFreq(r&&r.freq==='y'?'y':'m');$('#rMonth').value=String(r&&r.month?r.month:now().getMonth()+1);
  $('#recTitle').textContent=r?r.name:'Нов обичаен разход';
  $('#rCat').innerHTML=K.OUT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
  $('#rName').value=r?r.name:'';$('#rAmt').value=r?String(r.amt).replace('.',','):'';$('#rDay').value=r?r.day:'';$('#rCat').value=r?r.cat:'bills';
- const pend=r&&!D.posted[id+'|'+ym];
+ const pend=r&&!D.posted[id+'|'+ym]&&(r.freq!=='y'||+r.month===now().getMonth()+1);
  $('#ovrBox').hidden=!pend;
  const pid=r&&D.posted[id+'|'+ym],ptx=pid&&pid!=='skip'?D.tx[pid]:null;$('#paidLink').hidden=!ptx;
  if(ptx){$('#paidLink').textContent='Записано за този месец: '+m$(ptx.amt)+' · промени сумата ›';$('#paidLink').onclick=()=>{closeSheets();setTimeout(()=>openTx(pid),250)}}
@@ -511,8 +590,8 @@ $('#recForm').onsubmit=e=>{e.preventDefault();const n=$('#rName').value.trim(),a
  if(!n){$('#recErr').textContent='Дай име.';return}if(!(a>0)){$('#recErr').textContent='Въведи обичайната сума.';return}if(!(d>=1&&d<=31)){$('#recErr').textContent='Денят е от 1 до 31.';return}
  const ym=K.ymOf(now()),id=editRec||uid(),old=D.rec[id],o=$('#ovrBox').hidden?NaN:num($('#rOvr').value);
  closeSheets();
- change(()=>{const r=Object.assign({start:ym,active:true},old||{},{name:n.slice(0,40),amt:a,day:d,cat:$('#rCat').value});
-  r.ovr=Object.assign({},r.ovr||{});if(o>0&&o!==a)r.ovr[ym]=o;else if(r.ovr[ym]!==0)delete r.ovr[ym];D.rec[id]=r},old?'Запазено':'Добавено: '+n+' — '+m$(a)+' всеки месец на '+d+'-о')};
+ change(()=>{const r=Object.assign({start:ym,active:true},old||{},{name:n.slice(0,40),amt:a,day:d,cat:$('#rCat').value,freq:rFreq});if(rFreq==='y')r.month=+$('#rMonth').value;else delete r.month;
+  r.ovr=Object.assign({},r.ovr||{});if(o>0&&o!==a)r.ovr[ym]=o;else if(r.ovr[ym]!==0)delete r.ovr[ym];D.rec[id]=r},old?'Запазено':'Добавено: '+n+' — '+m$(a)+(rFreq==='y'?' всяка година':' всеки месец на '+d+'-о'))};
 $('#recDel').onclick=()=>{const id=editRec,r=D.rec[id];closeSheets();change(()=>{r.active=false},r.name+' спира от следващото плащане. Записаните досега остават.',()=>change(()=>{r.active=true}))};
 
 function openGoal(id){editGoal=id;const g=id?D.goals[id]:null;$('#gTitle').textContent=g?'Редакция на цел':'Нова цел';
@@ -533,6 +612,35 @@ $('#expBtn').onclick=()=>{const j=JSON.stringify(D);if(A)A.share(j);else{try{nav
 $('#impBtn').onclick=()=>{$('#impTxt').value='';$('#impErr').textContent='';openSheet($('#impSheet'))};
 $('#impGo').onclick=()=>{try{const d=JSON.parse($('#impTxt').value);if(!d||typeof d.tx!=='object')throw 0;closeSheets();change(()=>{D=K.normalize(d)},'Данните са възстановени.')}catch(e){$('#impErr').textContent='Това не е архив на Касичка.'}};
 
+/* ---------- PIN lock ---------- */
+const ph=v=>{let x=2166136261;for(const c of 'kasichka:'+v){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
+let pinBuf='',pinMode='unlock',pinFirst='',fgTimer=null;
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}"${k==='⌫'?' class="t" aria-label="Изтрий"':''}>${k}</button>`:'<span></span>').join('');
+function pinShow(t,m){$('#lockT').textContent=t;$('#lockM').textContent=m||'';$$('#lockD i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
+function lockApp(mode){pinMode=mode||'unlock';pinBuf='';pinFirst='';clearInterval(fgTimer);$('#lock').classList.add('on');$('#lockF').hidden=pinMode!=='unlock';
+ pinShow(pinMode==='set'?'Нов ПИН':pinMode==='off'?'Въведи сегашния ПИН':'Въведи ПИН',pinMode==='set'?'4 цифри':'')}
+function unlock(){$('#lock').classList.remove('on');clearInterval(fgTimer)}
+$('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);pinShow($('#lockT').textContent);return}
+ if(pinBuf.length>=4)return;pinBuf+=k;pinShow($('#lockT').textContent);if(pinBuf.length<4)return;
+ {const v=pinBuf;pinBuf='';
+  if(pinMode==='set'){if(!pinFirst){pinFirst=v;pinShow('Повтори ПИН-а');return}
+   if(v!==pinFirst){pinFirst='';pinShow('Нов ПИН','Не съвпадат — опитай пак');return}
+   D.settings.pin=ph(v);persist();unlock();render();snack('ПИН-ът е зададен.');return}
+  if(ph(v)!==D.settings.pin){pinShow($('#lockT').textContent,'Грешен ПИН');return}
+  if(pinMode==='off'){delete D.settings.pin;persist();render();snack('ПИН-ът е премахнат.')}
+  unlock();if(pinMode==='unlock')showNew()}};
+$('#lockF').onclick=()=>{let n=60;clearInterval(fgTimer);pinShow('Забравен ПИН','ПИН-ът ще бъде премахнат след '+n+' секунди. Данните остават.');
+ fgTimer=setInterval(()=>{n--;if(n>0){$('#lockM').textContent='ПИН-ът ще бъде премахнат след '+n+' секунди. Данните остават.';return}
+  clearInterval(fgTimer);delete D.settings.pin;persist();unlock();render();snack('ПИН-ът е премахнат. Задай нов от Настройки.')},1000)};
+$('#pinBtn').onclick=()=>lockApp(D.settings.pin?'off':'set');
+
+/* ---------- Excel export ---------- */
+$('#csvBtn').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=Object.values(D.tx).sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[fdate(t.date),t.type==='in'?'Приход':'Разход',(K.CAT[t.cat]||{}).name||t.cat,(t.type==='in'?t.amt:-t.amt).toFixed(2).replace('.',','),t.note||'',t.auto?'обичаен':''].map(q).join(';'));
+ const csv=['Дата;Вид;Категория;Сума €;Бележка;Тип'].concat(rows).join('\r\n');
+ if(A)A.share(csv);else{try{navigator.clipboard.writeText(csv);snack('Копирано.')}catch(e){}}};
+
 let st;function snack(t,undo){$('#snackT').textContent=t;$('#snackU').hidden=!undo;$('#snackU').onclick=()=>{$('#snack').classList.remove('on');undo&&undo()};$('#snack').classList.add('on');clearTimeout(st);st=setTimeout(()=>$('#snack').classList.remove('on'),undo?6000:3200)}
 
 function updBanner(h){$('#updBox').innerHTML=h}
@@ -540,7 +648,7 @@ window.onWebUpdate=v=>{updBanner('<div class="upd"><div><b>Има обновле
 window.onShellUpdate=()=>{if($('#updBox').innerHTML)return;updBanner('<div class="upd"><div><b>Нова версия на приложението</b><br><span style="opacity:.85;font-size:14px">Изтегли и инсталирай върху старата — данните остават.</span></div><a href="https://github.com/ngerchev-code/kasichka/releases/latest/download/Kasichka.apk"><button>Изтегли</button></a></div>')};
 window.onNoUpdate=err=>snack(err?'Няма връзка с GitHub. Опитай по-късно.':'Имаш най-новата версия.');
 $('#updBtn').onclick=()=>{if(!A||!A.checkUpdates){snack('Работи в приложението.');return}snack('Проверявам…');A.checkUpdates()};
-sync(true);
+if(D.settings.pin){lockApp();sync(false)}else sync(true);
 }
 </script>
 </body>

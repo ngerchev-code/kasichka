@@ -1,6 +1,6 @@
 <resources>
-    <color name="cobalt">#FF1240E0</color>
-    <color name="ic_bg">#FF1240E0</color>
+    <color name="cobalt">#FF1F0E5E</color>
+    <color name="ic_bg">#FF1F0E5E</color>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">@color/cobalt</item>
         <item name="android:navigationBarColor">#FFFFFFFF</item>

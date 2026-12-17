@@ -46,6 +46,7 @@
       if (!r.active) continue;
       let ym = r.start || cur, guard = 0;
       while (ym <= cur && guard++ < 36) {
+        if (r.freq === 'y' && +ym.slice(5) !== +r.month) { ym = addMonths(ym, 1); continue; }
         const key = rid + '|' + ym;
         const day = Math.min(r.day, dim(ym));
         if (!D.posted[key] && (ym < cur || day <= today)) {
@@ -117,6 +118,7 @@
     const ym = ymOf(now), out = [];
     for (const [rid, r] of Object.entries(D.rec)) {
       if (!r.active || (r.start && r.start > ym) || D.posted[rid + '|' + ym]) continue;
+      if (r.freq === 'y' && +ym.slice(5) !== +r.month) continue;
       const ovr = r.ovr && r.ovr[ym];
       if (ovr === 0) continue;
       out.push({ rid, name: r.name, cat: r.cat, amt: ovr != null ? ovr : r.amt, date: dueDate(ym, r.day), changed: ovr != null });
@@ -129,6 +131,7 @@
     catch (e) { return (v || 0).toFixed(2) + ' €'; }
   };
   const MONTHS = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
+  const monthShort = i => MONTHS[i - 1];
   const monthName = ym => MONTHS[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4);
 
   /* Irregularities for the current month. sev: red (act now), amber (look at it), blue (reminder). */
@@ -218,10 +221,12 @@
     for (const m of [ym, addMonths(ym, 1)]) {
       for (const [rid, r] of Object.entries(D.rec)) {
         if (!r.active || (r.start && r.start > m) || D.posted[rid + '|' + m]) continue;
+        if (r.freq === 'y' && +m.slice(5) !== +r.month) continue;
         const ovr = r.ovr && r.ovr[m];
         if (ovr === 0) continue;
         const due = dueDate(m, r.day), [y, mo, d] = due.split('-').map(Number);
         const prev = dateStr(new Date(y, mo - 1, d - 1));
+        if (r.freq === 'y') push(at(dateStr(new Date(y, mo - 1, d - 7)), hour), 'След 7 дни: ' + r.name, fmt(ovr != null ? ovr : r.amt) + ' — годишно плащане. Провери дали имаш заделени пари.');
         push(at(prev, hour), 'Утре: ' + r.name, fmt(ovr != null ? ovr : r.amt) + ' — обичайно плащане. Ако тоя път е различна сума, отбележи го в Касичка.');
       }
       const iDay = incomeDay(D, m);
@@ -250,7 +255,39 @@
     return P.slice(0, 40).map((p, i) => Object.assign(p, { id: 1000 + i }));
   }
 
+  /* Yearly payments (vignette, insurance, taxes): next due date and how much to set aside each month. */
+  function yearly(D, now) {
+    const ym = ymOf(now), out = [];
+    for (const [rid, r] of Object.entries(D.rec)) {
+      if (!r.active || r.freq !== 'y') continue;
+      let m = ym.slice(0, 5) + pad(r.month);
+      if (m < ym || (D.posted[rid + '|' + m] && m === ym)) m = (+ym.slice(0, 4) + 1) + '-' + pad(r.month);
+      const months = (+m.slice(0, 4) - now.getFullYear()) * 12 + (+m.slice(5) - 1 - now.getMonth());
+      out.push({ rid, name: r.name, cat: r.cat, amt: r.amt, date: dueDate(m, r.day), months, perMonth: r2(r.amt / 12) });
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  /* Money free until month end after expenses, coming defaults, the savings goal and the yearly reserve. */
+  function freeToSpend(D, now) {
+    const ym = ymOf(now), T = totals(D, ym), base = T.inc > 0 ? T.inc : expectedIncome(D, ym);
+    if (!base) return null;
+    const up = upcoming(D, now).reduce((s, u) => s + u.amt, 0);
+    const goal = Math.max(0, base * (+D.settings.savingsTarget || 0) / 100 - T.sav);
+    const reserve = yearly(D, now).reduce((s, y) => s + y.perMonth, 0);
+    const free = r2(base - T.exp - T.sav - up - goal - reserve);
+    const daysLeft = dim(ym) - now.getDate() + 1;
+    return { free, perDay: r2(Math.max(0, free) / daysLeft), daysLeft, base, estimated: T.inc === 0, goal: r2(goal), reserve: r2(reserve), upcoming: r2(up) };
+  }
+
+  /* Totals for the last n months, oldest first. */
+  function months(D, now, n) {
+    const ym = ymOf(now), out = [];
+    for (let i = n - 1; i >= 0; i--) { const m = addMonths(ym, -i); out.push(Object.assign({ ym: m }, totals(D, m))); }
+    return out;
+  }
+
   root.K = { OUT, IN, SAVE, CAT, pad, ymOf, dateStr, dim, addMonths, dueDate, r2, empty, normalize, catchUp,
-    totals, history, incomeDay, expectedIncome, upcoming, alerts, plan, fmt, monthName };
+    totals, history, incomeDay, expectedIncome, upcoming, alerts, plan, fmt, monthName, monthShort, yearly, freeToSpend, months };
   if (typeof module !== 'undefined') module.exports = root.K;
 })(typeof window !== 'undefined' ? window : globalThis);

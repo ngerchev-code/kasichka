@@ -98,4 +98,27 @@ test('empty data gives no alerts and no errors', () => {
   assert.ok(Array.isArray(K.plan(D, new Date(), [])));
 });
 
+test('yearly payment posts only in its month and is set aside monthly', () => {
+  const D = K.empty();
+  D.rec.v = { name: 'Винетка', cat: 'fuel', amt: 120, day: 10, active: true, start: '2026-10', freq: 'y', month: 3 };
+  K.catchUp(D, new Date(2026, 11, 20));
+  assert.strictEqual(Object.keys(D.tx).length, 0);
+  const y = K.yearly(D, new Date(2026, 11, 20));
+  assert.strictEqual(y[0].date, '2027-03-10'); assert.strictEqual(y[0].perMonth, 10);
+  const P = K.plan(D, new Date(2027, 1, 20, 12), []);
+  assert.ok(P.some(p => p.title === 'След 7 дни: Винетка' && new Date(p.at).getDate() === 3));
+  K.catchUp(D, new Date(2027, 2, 10));
+  assert.strictEqual(Object.values(D.tx).length, 1);
+});
+
+test('free to spend per day', () => {
+  const D = base(); D.settings.savingsTarget = 10;
+  inc(D, 'i', '2026-12-01', 2000);
+  K.catchUp(D, new Date(2026, 11, 21));
+  const f = K.freeToSpend(D, new Date(2026, 11, 21));
+  // 2000 - 500 posted (rent+power) - 0 upcoming - 200 goal = 1300 over 11 days
+  assert.strictEqual(f.free, 1300); assert.strictEqual(f.daysLeft, 11); assert.strictEqual(f.perDay, 118.18);
+  assert.strictEqual(K.freeToSpend(K.empty(), new Date()), null);
+});
+
 console.log(n + ' checks passed');

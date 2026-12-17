@@ -30,4 +30,12 @@ public class Bridge {
     @JavascriptInterface public void share(String text) { a.runOnUiThread(() -> a.share(text)); }
 
     @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+
+    @JavascriptInterface public int webVersion() { return WebUpdater.currentVersion(a); }
+
+    @JavascriptInterface public int api() { return WebUpdater.BRIDGE_API; }
+
+    @JavascriptInterface public void checkUpdates() { a.checkUpdates(true); }
+
+    @JavascriptInterface public void applyUpdate() { a.applyUpdate(); }
 }

@@ -24,6 +24,11 @@ jobs:
       - name: Logic tests
         run: node tests/logic.test.js
 
+      # The interface version shipped inside the APK = this build number.
+      - name: Stamp interface version
+        run: |
+          printf '{"version":%s,"api":2,"shell":%s}\n' "${{ github.run_number }}" "$(cat shell-version.txt)" > app/src/main/assets/www/web.json
+
       - name: Build
         run: |
           chmod +x gradlew
@@ -45,3 +50,21 @@ jobs:
             --latest
         env:
           GH_TOKEN: ${{ github.token }}
+
+      # In-app updates: the app downloads index.html + logic.js from the "web" branch (checked by SHA-256).
+      - name: Publish interface update
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p out && cd out
+          cp ../app/src/main/assets/www/index.html ../app/src/main/assets/www/logic.js .
+          python3 - <<'PY'
+          import hashlib, json
+          files = [{"name": n, "sha256": hashlib.sha256(open(n, "rb").read()).hexdigest()} for n in ("index.html", "logic.js")]
+          json.dump({"version": ${{ github.run_number }}, "api": 2, "shell": int(open("../shell-version.txt").read().strip()), "files": files}, open("web.json", "w"))
+          PY
+          git init -q -b web
+          git config user.name "kasichka-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Interface ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" web

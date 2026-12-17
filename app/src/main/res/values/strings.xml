@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Касичка</string>
+    <string name="sc_out">Разход</string>
+    <string name="sc_out_long">Добави разход</string>
+    <string name="sc_in">Приход</string>
+    <string name="sc_in_long">Добави приход</string>
 </resources>

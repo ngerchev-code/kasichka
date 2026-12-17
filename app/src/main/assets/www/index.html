@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Касичка</title>
 <style>
-@font-face{font-family:Onest;font-weight:600;src:url(fonts/onest-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
-@font-face{font-family:Onest;font-weight:600;src:url(fonts/onest-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
-@font-face{font-family:Onest;font-weight:700;src:url(fonts/onest-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
-@font-face{font-family:Onest;font-weight:700;src:url(fonts/onest-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
-@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
-@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
-@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
-@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
-@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
-@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Onest;font-weight:600;src:url(file:///android_asset/www/fonts/onest-cyrillic-600-normal.woff2) format("woff2"),url(fonts/onest-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Onest;font-weight:600;src:url(file:///android_asset/www/fonts/onest-latin-600-normal.woff2) format("woff2"),url(fonts/onest-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Onest;font-weight:700;src:url(file:///android_asset/www/fonts/onest-cyrillic-700-normal.woff2) format("woff2"),url(fonts/onest-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Onest;font-weight:700;src:url(file:///android_asset/www/fonts/onest-latin-700-normal.woff2) format("woff2"),url(fonts/onest-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Inter;font-weight:400;src:url(file:///android_asset/www/fonts/inter-cyrillic-400-normal.woff2) format("woff2"),url(fonts/inter-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Inter;font-weight:400;src:url(file:///android_asset/www/fonts/inter-latin-400-normal.woff2) format("woff2"),url(fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Inter;font-weight:500;src:url(file:///android_asset/www/fonts/inter-cyrillic-500-normal.woff2) format("woff2"),url(fonts/inter-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Inter;font-weight:500;src:url(file:///android_asset/www/fonts/inter-latin-500-normal.woff2) format("woff2"),url(fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Inter;font-weight:600;src:url(file:///android_asset/www/fonts/inter-cyrillic-600-normal.woff2) format("woff2"),url(fonts/inter-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Inter;font-weight:600;src:url(file:///android_asset/www/fonts/inter-latin-600-normal.woff2) format("woff2"),url(fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
 :root{--bg:#fff;--ink:#0b0f1a;--mute:#5a6275;--zone:#eef2ff;--line:#dde3f3;--co:#1240e0;--co2:#0b2fb0;--up:#0a7a45;--dn:#c4301c;--warn:#f2a900;--amb:#8a5a00;--ambz:#fff6dc;--redz:#fff0ed;--bluez:#eef2ff}
 @media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--ink:#eef1fa;--mute:#9aa3b8;--zone:#141a2e;--line:#232b45;--co2:#8aa4ff;--up:#4fd394;--dn:#ff7a66;--amb:#ffc94d;--ambz:#2a2310;--redz:#2c1512;--bluez:#141a2e}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -122,6 +122,20 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
 .pop .box{background:var(--bg);border-radius:24px;padding:20px;width:100%;max-height:85vh;overflow:auto;animation:in .2s}
 @keyframes in{from{transform:scale(.94);opacity:0}}
 .pop h2{font-size:22px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.qa button{height:56px;border:0;border-radius:16px;font:600 17px Onest,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+.qa .o{background:#fff;color:#0b2fb0}.qa .i{background:#f5b800;color:#0b0f1a}
+.qa b{font-size:24px;line-height:1}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.cats button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 4px;min-height:70px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;line-height:1.2;text-align:center}
+.cats button i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font:600 13px Onest;font-style:normal}
+.cats button.on{border:2px solid var(--co);background:var(--zone);font-weight:600}
+.freq{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}
+.freq button{flex:none;border:0;background:var(--zone);border-radius:12px;padding:8px 12px;font-size:14px;min-height:44px;text-align:start}
+.freq button b{font-family:Onest;margin-inline-start:6px}
+.more2{background:none;border:0;color:var(--co2);font-weight:600;min-height:40px;padding:0}
+.upd{background:var(--co);color:#fff;border-radius:16px;padding:14px;margin:14px 0;display:flex;gap:12px;align-items:center}
+.upd div{flex:1}.upd button{background:#fff;color:#0b2fb0;border:0;border-radius:12px;height:44px;padding:0 14px;font-weight:700}
 .snack{position:fixed;left:16px;right:16px;bottom:156px;background:#0b0f1a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:12;visibility:hidden;opacity:0;transform:translateY(20px);transition:opacity .2s,transform .2s,visibility .2s}
 .snack.on{transform:none;visibility:visible;opacity:1}
 .snack button{background:none;border:0;color:#9fb3ff;font-weight:700;min-height:44px}
@@ -149,12 +163,15 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
     <div class="rate"><i id="rateBar"></i></div>
     <div class="ratet" id="rateTxt"></div>
    </div>
+   <div class="qa"><button class="o" id="qaOut"><b>−</b> Разход</button><button class="i" id="qaIn"><b>+</b> Приход</button></div>
   </div>
  </div>
 </header>
 
 <main class="wrap">
  <section class="view on" id="v-home">
+  <div id="updBox"></div>
+  <div class="card" id="incAsk" hidden><h2>Влезе ли приходът?</h2><div class="mute" id="incAskT"></div><button class="btn wide" id="incAskB" style="margin-top:10px"></button></div>
   <div id="homeAlerts"></div>
   <div class="card" id="startCard" hidden>
    <h2>Първи стъпки</h2>
@@ -212,11 +229,15 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
    <div class="mute">Данните стоят само на телефона. Пази архив — в имейл, Drive или Viber до себе си.</div>
    <div class="acts"><button class="btn" id="expBtn">Запази архив</button><button class="btn ghost" id="impBtn">Възстанови</button></div>
   </div>
+  <div class="card"><h2>Обновления</h2>
+   <div class="mute">Приложението проверява само при всяко отваряне и сваля новите версии. Данните не се засягат.</div>
+   <div class="acts"><button class="btn ghost" id="updBtn">Провери сега</button></div>
+  </div>
   <div class="mute" id="ver" style="text-align:center;margin:18px 0"></div>
  </section>
 </main>
 
-<button class="fab" id="fab" aria-label="Добави">+</button>
+<button class="fab" id="fab" aria-label="Добави" hidden>+</button>
 <nav class="bn">
  <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Начало</button>
  <button data-go="ops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Операции</button>
@@ -234,11 +255,15 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
  <div class="mute" id="txHint"></div>
  <form id="txForm">
   <div class="fld"><label for="txAmt">Сума, €</label><input class="amtIn" id="txAmt" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
-  <div class="two">
-   <div class="fld"><label for="txCat">Категория</label><select id="txCat"></select></div>
-   <div class="fld"><label for="txDate">Дата</label><input id="txDate" type="date"></div>
+  <div class="freq" id="txFreq"></div>
+  <div class="fld"><label>Категория</label><div class="cats" id="txCats" role="radiogroup"></div></div>
+  <button type="button" class="more2" id="txMoreB">Дата и бележка ›</button>
+  <div id="txMore" hidden>
+   <div class="two">
+    <div class="fld"><label for="txDate">Дата</label><input id="txDate" type="date"></div>
+    <div class="fld"><label for="txNote">Бележка</label><input id="txNote" placeholder="напр. гуми" autocomplete="off"></div>
+   </div>
   </div>
-  <div class="fld"><label for="txNote">Бележка</label><input id="txNote" placeholder="напр. ремонт на колата" autocomplete="off"></div>
   <div class="err" id="txErr"></div>
   <div class="acts"><button type="button" class="btn red" id="txDel" hidden>Изтрий</button><button type="button" class="btn ghost" data-close>Отказ</button><button class="btn" type="submit">Запази</button></div>
  </form>
@@ -349,6 +374,9 @@ function render(){
  const n=ALERTS.filter(a=>a.sev!=='blue').length;$('#bellN').hidden=!n;$('#bellN').textContent=n;
 
  $('#homeAlerts').innerHTML=ALERTS.slice(0,4).map(alertHtml).join('')+(ALERTS.length>4?`<button class="more" id="allAl">Всички ${ALERTS.length} сигнала ›</button>`:'');
+ {const ym=K.ymOf(now()),ei=K.expectedIncome(D,ym),iday=K.incomeDay(D,ym),T0=K.totals(D,ym);
+  const show=T0.inc===0&&ei&&(!iday||now().getDate()>=iday-1);$('#incAsk').hidden=!show;
+  if(show){$('#incAskT').textContent='Обичайно влизат около '+m$(ei)+(iday?' към '+iday+'-о число':'')+'.';$('#incAskB').textContent='Добави приход '+m$(ei)}}
  $('#startCard').hidden=Object.keys(D.rec).length>0||Object.keys(D.tx).length>0;
 
  const up=K.upcoming(D,now());
@@ -386,7 +414,7 @@ function render(){
  $('#permBtn').hidden=!off;
  const S=D.settings;
  setV('#sIncDay',S.incomeDay??'');setV('#sIncAmt',S.expectedIncome??'');setV('#sRate',S.savingsTarget);setV('#sHour',S.notifyHour);setV('#sIdle',S.idleDays);
- try{$('#ver').textContent='Касичка '+(A?A.version():'web')}catch(e){}
+ try{$('#ver').textContent=A?'Касичка '+A.version()+' · интерфейс '+(A.webVersion?A.webVersion():'—'):'Касичка'}catch(e){}
 }
 function setV(s,v){const e=$(s);if(document.activeElement!==e)e.value=v}
 function rowHtml([id,t]){const c=K.CAT[t.cat]||{name:t.cat,col:'#5a6275'};const cls=t.type==='in'?'in':t.cat==='save'?'sv':'';
@@ -401,7 +429,7 @@ function goalCard(id,g){const left=Math.max(0,g.target-g.saved),p=g.target?Math.
 /* ---------- navigation ---------- */
 const TITLES={home:'Касичка',ops:'Операции',rec:'Обичайни разходи',plan:'План',set:'Настройки'};
 function go(v){view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav.bn button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
- $('#ttl').textContent=TITLES[v];$('#monthBox').hidden=!(v==='home'||v==='ops');$('#fab').hidden=v==='set';scrollTo(0,0)}
+ $('#ttl').textContent=TITLES[v];$('#monthBox').hidden=!(v==='home'||v==='ops');$('#fab').hidden=v==='set'||v==='home';scrollTo(0,0)}
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('#allAl')){showNew(true);return}
@@ -431,9 +459,18 @@ window.onBack=()=>{if($('#pop').classList.contains('on')){$('#pop').classList.re
 window.onResumeApp=()=>sync(true);
 window.onPerm=()=>sync(false);
 
-function fillCats(sel){$('#txCat').innerHTML=(txType==='in'?K.IN:K.OUT).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');if(sel)$('#txCat').value=sel}
+let txCat='food';
+function fillCats(sel){const list=txType==='in'?K.IN:K.OUT;txCat=sel&&list.some(c=>c[0]===sel)?sel:(txType==='in'?'salary':txCat&&list.some(c=>c[0]===txCat)?txCat:'food');
+ $('#txCats').innerHTML=list.map(c=>`<button type="button" role="radio" aria-checked="${c[0]===txCat}" class="${c[0]===txCat?'on':''}" data-cat="${c[0]}"><i style="background:${c[2]}">${esc(c[1].slice(0,1))}</i>${esc(c[1])}</button>`).join('');
+ const fq=frequent(txType);$('#txFreq').innerHTML=fq.map((t,i)=>`<button type="button" data-fq="${i}">${esc(t.note||(K.CAT[t.cat]||{}).name)}<b>${m$(t.amt)}</b></button>`).join('');$('#txFreq').hidden=!fq.length||!!editTx;FQ=fq}
+let FQ=[];
+function frequent(type){const m={},lim=Date.now()-120*864e5;for(const t of Object.values(D.tx)){if(t.auto||t.cat==='save'||t.type!==type||(t.ts||0)<lim)continue;const k=t.cat+'|'+(t.note||'').toLowerCase()+'|'+t.amt;(m[k]=m[k]||{n:0,t,last:0}).n++;m[k].last=Math.max(m[k].last,t.ts||0)}
+ return Object.values(m).filter(x=>x.n>=2||type==='in').sort((a,b)=>b.n-a.n||b.last-a.last).slice(0,6).map(x=>x.t)}
+$('#txCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;txCat=b.dataset.cat;$$('#txCats button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})};
+$('#txFreq').onclick=e=>{const b=e.target.closest('[data-fq]');if(!b)return;const t=FQ[+b.dataset.fq];$('#txAmt').value=String(t.amt).replace('.',',');$('#txNote').value=t.note||'';fillCats(t.cat);$('#txFreq').hidden=true;if(t.note){$('#txMore').hidden=false;$('#txMoreB').hidden=true}};
+$('#txMoreB').onclick=()=>{$('#txMore').hidden=false;$('#txMoreB').hidden=true};
 function setType(t,sel){txType=t;$$('#txType button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));fillCats(sel)}
-$('#txType').onclick=e=>{const b=e.target.closest('button');if(b&&!editTxAuto())setType(b.dataset.t)};
+$('#txType').onclick=e=>{const b=e.target.closest('button');if(b&&!editTxAuto()){setType(b.dataset.t);$('#txAmt').focus()}};
 const editTxAuto=()=>editTx&&D.tx[editTx]&&D.tx[editTx].auto;
 $('#fab').onclick=()=>{if(view==='rec')openRec(null);else if(view==='plan')openGoal(null);else openTx(null)};
 function openTx(id){editTx=id;const t=id?D.tx[id]:null;
@@ -442,13 +479,19 @@ function openTx(id){editTx=id;const t=id?D.tx[id]:null;
  $('#txHint').textContent=t&&t.auto?'Обичайната сума е '+m$((D.rec[t.rec]||{}).amt)+'. Промени сумата, ако този път е различна, или изтрий, ако не е платено.':'';
  setType(t?t.type:'out',t&&t.cat);
  $('#txAmt').value=t?String(t.amt).replace('.',','):'';$('#txDate').value=t?t.date:(month===K.ymOf(now())?today():month+'-01');
- $('#txNote').value=t?(t.note||''):'';$('#txErr').textContent='';$('#txDel').hidden=!t;openSheet($('#txSheet'))}
+ $('#txNote').value=t?(t.note||''):'';$('#txErr').textContent='';$('#txDel').hidden=!t;
+ const det=!!t||$('#txDate').value!==today();$('#txMore').hidden=!det;$('#txMoreB').hidden=det;
+ openSheet($('#txSheet'));if(!t)$('#txAmt').focus()}
+function quickAdd(type,amt,cat){openTx(null);setType(type,cat);if(amt)$('#txAmt').value=String(amt).replace('.',',');$('#txAmt').focus()}
+window.quickAdd=t=>{if(!$$('.sheet.on').length)quickAdd(t)};
+$('#qaOut').onclick=()=>quickAdd('out');$('#qaIn').onclick=()=>quickAdd('in');
+$('#incAskB').onclick=()=>quickAdd('in',K.expectedIncome(D,K.ymOf(now())),'salary');
 $('#txForm').onsubmit=e=>{e.preventDefault();const a=num($('#txAmt').value);
  if(!(a>0)){$('#txErr').textContent='Въведи сума, по-голяма от нула.';return}
  if(!$('#txDate').value){$('#txErr').textContent='Избери дата.';return}
  const id=editTx||uid(),old=D.tx[id]||{};
  closeSheets();
- change(()=>{D.tx[id]=Object.assign({},old,{type:txType,amt:a,cat:$('#txCat').value,date:$('#txDate').value,note:$('#txNote').value.trim().slice(0,80),ts:old.ts||Date.now()})},editTx?'Запазено':'Записано: '+(txType==='in'?'+':'−')+m$(a))};
+ change(()=>{D.tx[id]=Object.assign({},old,{type:txType,amt:a,cat:txCat,date:$('#txDate').value,note:$('#txNote').value.trim().slice(0,80),ts:old.ts||Date.now()})},editTx?'Запазено':'Записано: '+(txType==='in'?'+':'−')+m$(a))};
 $('#txDel').onclick=()=>{const id=editTx,old=D.tx[id];closeSheets();change(()=>delete D.tx[id],old.auto?'Отбелязано: без плащане този месец.':'Записът е изтрит.',()=>change(()=>D.tx[id]=old))};
 
 function openRec(id){editRec=id;const r=id?D.rec[id]:null,ym=K.ymOf(now());
@@ -492,6 +535,11 @@ $('#impGo').onclick=()=>{try{const d=JSON.parse($('#impTxt').value);if(!d||typeo
 
 let st;function snack(t,undo){$('#snackT').textContent=t;$('#snackU').hidden=!undo;$('#snackU').onclick=()=>{$('#snack').classList.remove('on');undo&&undo()};$('#snack').classList.add('on');clearTimeout(st);st=setTimeout(()=>$('#snack').classList.remove('on'),undo?6000:3200)}
 
+function updBanner(h){$('#updBox').innerHTML=h}
+window.onWebUpdate=v=>{updBanner('<div class="upd"><div><b>Има обновление</b><br><span style="opacity:.85;font-size:14px">Свалено е. Данните ти остават.</span></div><button id="updGo">Обнови</button></div>');$('#updGo').onclick=()=>{persist();A&&A.applyUpdate()};if(view!=='home')snack('Има обновление — виж Начало.')};
+window.onShellUpdate=()=>{if($('#updBox').innerHTML)return;updBanner('<div class="upd"><div><b>Нова версия на приложението</b><br><span style="opacity:.85;font-size:14px">Изтегли и инсталирай върху старата — данните остават.</span></div><a href="https://github.com/ngerchev-code/kasichka/releases/latest/download/Kasichka.apk"><button>Изтегли</button></a></div>')};
+window.onNoUpdate=err=>snack(err?'Няма връзка с GitHub. Опитай по-късно.':'Имаш най-новата версия.');
+$('#updBtn').onclick=()=>{if(!A||!A.checkUpdates){snack('Работи в приложението.');return}snack('Проверявам…');A.checkUpdates()};
 sync(true);
 }
 </script>

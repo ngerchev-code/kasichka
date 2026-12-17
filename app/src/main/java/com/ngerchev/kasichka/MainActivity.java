@@ -14,6 +14,8 @@ import android.webkit.WebViewClient;
 /** Hosts the app's interface (assets/www) and connects it to Android notifications. */
 public class MainActivity extends Activity {
     private WebView web;
+    private boolean ready;
+    private String pendingAdd;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -28,6 +30,12 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(0xFFFFFFFF);
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView view, String url) {
+                ready = true;
+                deliverIntent();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 if ("file".equals(u.getScheme())) return false;
@@ -37,14 +45,39 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(this), "Android");
         setContentView(web);
-        if (state == null) web.loadUrl("file:///android_asset/www/index.html");
-        else web.restoreState(state);
+        pendingAdd = getIntent().getStringExtra("add");
+        web.loadUrl(WebUpdater.startUrl(this));
+        checkUpdates(false);
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        if (web != null) web.saveState(out);
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        pendingAdd = intent.getStringExtra("add");
+        if (ready) deliverIntent();
+    }
+
+    /** App-icon shortcuts ("Добави разход / приход") open the quick-add sheet. */
+    private void deliverIntent() {
+        if (pendingAdd == null || web == null) return;
+        String t = "in".equals(pendingAdd) ? "in" : "out";
+        pendingAdd = null;
+        web.evaluateJavascript("window.quickAdd&&window.quickAdd('" + t + "')", null);
+    }
+
+    void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
+
+    void checkUpdates(boolean manual) {
+        WebUpdater.check(this, (v, shell, err) -> {
+            if (shell > BuildConfig.SHELL_VERSION) js("window.onShellUpdate&&window.onShellUpdate(" + shell + ")");
+            if (v > 0) js("window.onWebUpdate&&window.onWebUpdate(" + v + ")");
+            else if (manual) js("window.onNoUpdate&&window.onNoUpdate(" + (err == null ? "null" : "'" + err.replace("'", "") + "'") + ")");
+        });
+    }
+
+    void applyUpdate() {
+        runOnUiThread(() -> { ready = false; web.loadUrl(WebUpdater.startUrl(this)); });
     }
 
     @Override

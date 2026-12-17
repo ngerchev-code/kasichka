@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Касичка</title>
+<style>
+@font-face{font-family:Onest;font-weight:600;src:url(fonts/onest-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Onest;font-weight:600;src:url(fonts/onest-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Onest;font-weight:700;src:url(fonts/onest-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Onest;font-weight:700;src:url(fonts/onest-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+20AC,U+2013-2026}
+:root{--bg:#fff;--ink:#0b0f1a;--mute:#5a6275;--zone:#eef2ff;--line:#dde3f3;--co:#1240e0;--co2:#0b2fb0;--up:#0a7a45;--dn:#c4301c;--warn:#f2a900;--amb:#8a5a00;--ambz:#fff6dc;--redz:#fff0ed;--bluez:#eef2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0d18;--ink:#eef1fa;--mute:#9aa3b8;--zone:#141a2e;--line:#232b45;--co2:#8aa4ff;--up:#4fd394;--dn:#ff7a66;--amb:#ffc94d;--ambz:#2a2310;--redz:#2c1512;--bluez:#141a2e}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
+body{padding-bottom:84px}
+h1,h2,h3,.num{font-family:Onest,Inter,sans-serif;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{padding:0 16px}
+.card{background:var(--zone);border-radius:18px;padding:16px;margin:14px 0}
+.mute{color:var(--mute);font-size:14px}
+.empty{color:var(--mute);text-align:center;padding:18px 8px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top */
+.top{background:var(--co);color:#fff;padding:10px 0 20px}
+.bar{display:flex;align-items:center;gap:10px;height:48px}
+.bar h1{font-size:22px;margin:0;flex:1}
+.logo{width:36px;height:36px;flex:none}
+.bell{position:relative;background:rgba(255,255,255,.14);border:0;border-radius:14px;width:48px;height:48px;display:grid;place-items:center;color:#fff}
+.bell b{position:absolute;top:4px;right:4px;background:var(--warn);color:#0b0f1a;border-radius:99px;min-width:20px;height:20px;font-size:12px;line-height:20px;padding:0 5px}
+.mon{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.mon button{background:rgba(255,255,255,.14);border:0;border-radius:12px;width:44px;height:44px;color:#fff;font-size:22px}
+.mon b{font:600 17px Onest,sans-serif;text-transform:capitalize}
+.hero .lbl{opacity:.8;font-size:14px;margin-top:12px}
+.hero .big{font:700 46px/1.05 Onest,sans-serif;margin:2px 0 14px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:rgba(255,255,255,.12);border-radius:14px;padding:10px}
+.trio span{display:block;font-size:12px;opacity:.8}
+.trio b{font:600 16px Onest,sans-serif;overflow-wrap:anywhere}
+.rate{margin-top:14px;height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.rate i{display:block;height:100%;background:#fff;border-radius:99px;width:0}
+.ratet{font-size:13px;margin-top:6px;opacity:.92}
+
+/* lists */
+.view{display:none}.view.on{display:block}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:600 16px Onest;flex:none;color:#fff}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:500}
+.amt{font:600 16px Onest;white-space:nowrap;text-align:end}
+.amt.in{color:var(--up)}.amt.sv{color:var(--co2)}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-inline-start:6px;background:var(--zone);color:var(--co2);vertical-align:1px}
+.card .tag{background:var(--bg)}
+.tap{background:none;border:0;width:100%;text-align:start;padding:0;display:block}
+.cb{margin:9px 0}
+.cb .h{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.track{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:5px}
+.track i{display:block;height:100%;border-radius:99px;background:var(--co)}
+.track i.w{background:var(--warn)}.track i.x{background:var(--dn)}
+.more{background:none;border:0;color:var(--co2);font-weight:600;padding:8px 0;min-height:44px}
+.al{border-radius:14px;padding:12px 14px;margin:8px 0;border-inline-start:4px solid}
+.al b{display:block;font-weight:600}
+.al.red{background:var(--redz);border-color:var(--dn)}.al.amber{background:var(--ambz);border-color:var(--warn)}.al.blue{background:var(--bluez);border-color:var(--co)}
+.al .go{margin-top:6px;background:var(--co);color:#fff;border:0;border-radius:10px;height:40px;padding:0 14px;font-weight:600}
+.search{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--zone);font-size:16px;margin-top:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;height:38px;font-size:14px}
+.chip.on{background:var(--co);border-color:var(--co);color:#fff}
+.day{font-size:13px;color:var(--mute);margin:16px 0 0;font-weight:600}
+.btn{height:48px;border:0;border-radius:14px;padding:0 18px;font-weight:600;background:var(--co);color:#fff}
+.btn.ghost{background:transparent;color:var(--co2);border:1px solid var(--line)}
+.btn.red{background:transparent;color:var(--dn);border:1px solid var(--line)}
+.btn.wide{width:100%;margin-top:6px}
+.fld{margin:10px 0}.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.fld input,.fld select,.fld textarea,.bud input,.gact input{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;width:100%}
+.fld textarea{height:110px;padding:10px 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bud{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bud:last-child{border-bottom:0}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.rule div{background:var(--bg);border-radius:12px;padding:10px}
+.rule b{display:block;font:600 17px Onest}
+.goal h3{margin:0;font-size:18px}
+.gtop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.gnum{font:700 24px Onest;margin:6px 0 0}
+.gact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.gact input{flex:1 1 120px;width:auto}
+.done{color:var(--up);font-weight:600}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:0}
+.sw input{width:96px;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px;text-align:end}
+
+/* nav, fab, sheets */
+nav.bn{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
+nav.bn button{background:none;border:0;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--mute)}
+nav.bn svg{width:24px;height:24px;padding:0 4px;box-sizing:content-box;border-radius:99px;height:24px}
+nav.bn button.on{color:var(--co2);font-weight:600}
+nav.bn button.on svg{background:var(--zone);padding:4px 18px}
+.fab{position:fixed;right:16px;bottom:84px;width:60px;height:60px;border-radius:18px;border:0;background:var(--co);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(18,64,224,.4);z-index:6}
+.scrim{position:fixed;inset:0;background:rgba(5,8,20,.5);z-index:10;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px 18px;z-index:11;transform:translateY(105%);transition:transform .22s;max-height:92vh;overflow:auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--zone);border-radius:14px;padding:4px;margin-bottom:8px}
+.seg button{height:42px;border:0;border-radius:11px;background:none;font-weight:600}
+.seg button.on{background:var(--bg);color:var(--co2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.fld input.amtIn{height:64px;font:700 30px Onest}
+.acts{display:flex;gap:10px;margin-top:14px}.acts .btn{flex:1}
+.err{color:var(--dn);font-size:14px;min-height:20px}
+.pop{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,20,.55)}
+.pop.on{display:flex}
+.pop .box{background:var(--bg);border-radius:24px;padding:20px;width:100%;max-height:85vh;overflow:auto;animation:in .2s}
+@keyframes in{from{transform:scale(.94);opacity:0}}
+.pop h2{font-size:22px}
+.snack{position:fixed;left:16px;right:16px;bottom:156px;background:#0b0f1a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:12;visibility:hidden;opacity:0;transform:translateY(20px);transition:opacity .2s,transform .2s,visibility .2s}
+.snack.on{transform:none;visibility:visible;opacity:1}
+.snack button{background:none;border:0;color:#9fb3ff;font-weight:700;min-height:44px}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <div class="bar">
+   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#fff"/><path d="M12 27c0-7 6-12 13-12 6 0 11 3 12 8h3v6h-3c-1 3-3 5-5 6v4h-5v-3h-5v3h-5v-5c-3-2-5-4-5-7z" fill="#1240e0"/><rect x="21" y="11" width="9" height="3" rx="1.5" fill="#f2a900"/><circle cx="31" cy="24" r="1.6" fill="#fff"/></svg>
+   <h1 id="ttl">Касичка</h1>
+   <button class="bell" id="bell" aria-label="Сигнали"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><b id="bellN" hidden>0</b></button>
+  </div>
+  <div id="monthBox">
+   <div class="mon"><button id="mPrev" aria-label="Предишен месец">‹</button><b id="mName"></b><button id="mNext" aria-label="Следващ месец">›</button></div>
+   <div class="hero" id="hero">
+    <div class="lbl">Остава за месеца</div>
+    <div class="big" id="net">0 €</div>
+    <div class="trio">
+     <div><span>Приходи</span><b id="inc"></b></div>
+     <div><span>Разходи</span><b id="exp"></b></div>
+     <div><span>Спестено</span><b id="sav"></b></div>
+    </div>
+    <div class="rate"><i id="rateBar"></i></div>
+    <div class="ratet" id="rateTxt"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="view on" id="v-home">
+  <div id="homeAlerts"></div>
+  <div class="card" id="startCard" hidden>
+   <h2>Първи стъпки</h2>
+   <div class="mute" style="margin-bottom:10px">1. Въведи обичайните си месечни разходи — наем, ток, лизинг, телефон. Те ще се записват сами на падежа.<br>2. Въвеждай приходите, когато влязат.<br>3. Добавяй само изключенията — нещо извън обичайното или различна сума.</div>
+   <button class="btn wide" data-go="rec">Въведи обичайните разходи</button>
+  </div>
+  <div class="card"><h2>Предстоящи обичайни плащания</h2><div id="upList"></div></div>
+  <div class="card"><h2>Къде отидоха парите</h2><div id="cats"></div></div>
+  <div class="card"><h2>Последни записи</h2><div id="recent"></div><button class="more" data-go="ops">Всички операции ›</button></div>
+ </section>
+
+ <section class="view" id="v-ops">
+  <input class="search" id="q" type="search" placeholder="Търси по бележка или категория" aria-label="Търсене">
+  <div class="chips" id="opsF"></div>
+  <div id="opsList"></div>
+ </section>
+
+ <section class="view" id="v-rec">
+  <div class="card">
+   <h2>Обичайни месечни разходи</h2>
+   <div class="mute">Записват се сами на деня на плащане. Когато сумата е различна или този месец няма плащане — отбележи го като изключение.</div>
+   <div id="recTotal" class="num" style="font-size:24px;font-weight:700;margin-top:10px"></div>
+  </div>
+  <div id="recList"></div>
+  <button class="btn wide" id="newRec">+ Нов обичаен разход</button>
+ </section>
+
+ <section class="view" id="v-plan">
+  <div class="card"><h2>Правило 50 / 30 / 20</h2>
+   <div class="mute">Приходите на месеца: нужди, желания, спестявания.</div>
+   <div class="rule" id="rule"></div>
+  </div>
+  <div class="card"><h2>Месечни лимити</h2>
+   <div class="mute">Лимит в евро по категория. Празно = без лимит. При 80% и при надвишаване получаваш сигнал.</div>
+   <div id="budList"></div>
+  </div>
+  <h2 style="margin-top:22px">Цели за спестяване</h2>
+  <div id="goalList"></div>
+  <button class="btn wide" id="newGoal">+ Нова цел</button>
+ </section>
+
+ <section class="view" id="v-set">
+  <div class="card"><h2>Известия</h2>
+   <div id="notifState" class="mute"></div>
+   <div class="acts"><button class="btn ghost" id="permBtn">Разреши известия</button><button class="btn ghost" id="testBtn">Пробно известие</button></div>
+  </div>
+  <div class="card"><h2>Как да те следя</h2>
+   <div class="sw"><div><b>Ден на прихода</b><div class="mute">Празно = открива се сам от историята</div></div><input id="sIncDay" inputmode="numeric" placeholder="авто"></div>
+   <div class="sw"><div><b>Очакван месечен приход, €</b><div class="mute">Празно = средното от последните месеци</div></div><input id="sIncAmt" inputmode="decimal" placeholder="авто"></div>
+   <div class="sw"><div><b>Цел за спестяване, %</b><div class="mute">Сигнал след 25-о, ако си под нея</div></div><input id="sRate" inputmode="numeric"></div>
+   <div class="sw"><div><b>Час на известията</b><div class="mute">Напомняния и дневен сигнал</div></div><input id="sHour" inputmode="numeric"></div>
+   <div class="sw"><div><b>Дни без записи</b><div class="mute">След толкова дни те питам за изключения</div></div><input id="sIdle" inputmode="numeric"></div>
+  </div>
+  <div class="card"><h2>Архив</h2>
+   <div class="mute">Данните стоят само на телефона. Пази архив — в имейл, Drive или Viber до себе си.</div>
+   <div class="acts"><button class="btn" id="expBtn">Запази архив</button><button class="btn ghost" id="impBtn">Възстанови</button></div>
+  </div>
+  <div class="mute" id="ver" style="text-align:center;margin:18px 0"></div>
+ </section>
+</main>
+
+<button class="fab" id="fab" aria-label="Добави">+</button>
+<nav class="bn">
+ <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Начало</button>
+ <button data-go="ops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Операции</button>
+ <button data-go="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Обичайни</button>
+ <button data-go="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>План</button>
+ <button data-go="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 2z"/></svg>Настройки</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="txSheet" role="dialog" aria-label="Операция">
+ <div class="grab"></div>
+ <h2 id="txTitle">Нов запис</h2>
+ <div class="seg" id="txType"><button data-t="out" class="on">Разход</button><button data-t="in">Приход</button></div>
+ <div class="mute" id="txHint"></div>
+ <form id="txForm">
+  <div class="fld"><label for="txAmt">Сума, €</label><input class="amtIn" id="txAmt" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+  <div class="two">
+   <div class="fld"><label for="txCat">Категория</label><select id="txCat"></select></div>
+   <div class="fld"><label for="txDate">Дата</label><input id="txDate" type="date"></div>
+  </div>
+  <div class="fld"><label for="txNote">Бележка</label><input id="txNote" placeholder="напр. ремонт на колата" autocomplete="off"></div>
+  <div class="err" id="txErr"></div>
+  <div class="acts"><button type="button" class="btn red" id="txDel" hidden>Изтрий</button><button type="button" class="btn ghost" data-close>Отказ</button><button class="btn" type="submit">Запази</button></div>
+ </form>
+</div>
+
+<div class="sheet" id="recSheet" role="dialog" aria-label="Обичаен разход">
+ <div class="grab"></div>
+ <h2 id="recTitle">Обичаен разход</h2>
+ <form id="recForm">
+  <div class="fld"><label for="rName">Име</label><input id="rName" placeholder="напр. Наем, Ток, Лизинг" autocomplete="off"></div>
+  <div class="two">
+   <div class="fld"><label for="rAmt">Обичайна сума, €</label><input id="rAmt" inputmode="decimal" autocomplete="off"></div>
+   <div class="fld"><label for="rDay">Ден от месеца</label><input id="rDay" inputmode="numeric" placeholder="1–31"></div>
+  </div>
+  <div class="fld"><label for="rCat">Категория</label><select id="rCat"></select></div>
+  <button type="button" class="more" id="paidLink" hidden></button>
+  <div id="ovrBox" hidden>
+   <h3 style="margin:16px 0 0;font-size:16px">Изключение само за този месец</h3>
+   <div class="mute" id="ovrInfo"></div>
+   <div class="two">
+    <div class="fld"><label for="rOvr">Различна сума, €</label><input id="rOvr" inputmode="decimal" placeholder="обичайната"></div>
+    <div class="fld"><label>&nbsp;</label><button type="button" class="btn ghost" id="rSkip" style="width:100%">Няма плащане</button></div>
+   </div>
+  </div>
+  <div class="err" id="recErr"></div>
+  <div class="acts"><button type="button" class="btn red" id="recDel" hidden>Спри</button><button type="button" class="btn ghost" data-close>Отказ</button><button class="btn" type="submit">Запази</button></div>
+ </form>
+</div>
+
+<div class="sheet" id="gSheet" role="dialog" aria-label="Цел">
+ <div class="grab"></div>
+ <h2 id="gTitle">Нова цел</h2>
+ <form id="gForm">
+  <div class="fld"><label for="gName">Име на целта</label><input id="gName" placeholder="напр. Резерв за 6 месеца" autocomplete="off"></div>
+  <div class="two">
+   <div class="fld"><label for="gTarget">Сума, €</label><input id="gTarget" inputmode="decimal" autocomplete="off"></div>
+   <div class="fld"><label for="gDate">Срок</label><input id="gDate" type="date"></div>
+  </div>
+  <div class="err" id="gErr"></div>
+  <div class="acts"><button type="button" class="btn red" id="gDel" hidden>Изтрий</button><button type="button" class="btn ghost" data-close>Отказ</button><button class="btn" type="submit">Запази</button></div>
+ </form>
+</div>
+
+<div class="sheet" id="impSheet" role="dialog" aria-label="Възстановяване">
+ <div class="grab"></div>
+ <h2>Възстанови от архив</h2>
+ <div class="mute">Постави целия текст на архива. Текущите данни на телефона ще бъдат заменени.</div>
+ <div class="fld"><textarea id="impTxt" aria-label="Архив"></textarea></div>
+ <div class="err" id="impErr"></div>
+ <div class="acts"><button type="button" class="btn ghost" data-close>Отказ</button><button type="button" class="btn" id="impGo">Възстанови</button></div>
+</div>
+
+<div class="pop" id="pop" role="alertdialog" aria-labelledby="popT">
+ <div class="box"><h2 id="popT">Внимание</h2><div id="popList"></div><button class="btn wide" id="popOk">Разбрах</button></div>
+</div>
+
+<div class="snack" id="snack"><span id="snackT"></span><button id="snackU">Върни</button></div>
+
+<script src="logic.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const A=window.Android||null;
+const m$=K.fmt;
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:NaN};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const now=()=>new Date();
+const today=()=>K.dateStr(now());
+const fdate=d=>{const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y};
+
+let D=K.empty();
+try{const raw=A?A.load():localStorage.getItem('kasichka');if(raw)D=K.normalize(JSON.parse(raw))}catch(e){}
+let month=K.ymOf(now()),view='home',opsFilter='all',txType='out',editTx=null,editRec=null,editGoal=null,ALERTS=[];
+
+function persist(){const j=JSON.stringify(D);try{if(A)A.save(j);else localStorage.setItem('kasichka',j)}catch(e){}}
+function notifyOff(){try{return A?!A.canNotify():false}catch(e){return false}}
+function sync(popup){
+ K.catchUp(D,now());
+ ALERTS=K.alerts(D,now(),{notifyOff:notifyOff()});
+ persist();
+ try{if(A)A.schedule(JSON.stringify(K.plan(D,now(),ALERTS)))}catch(e){}
+ render();
+ if(popup)showNew();
+}
+function change(fn,msg,undo){fn();sync(true);if(msg)snack(msg,undo)}
+
+/* ---------- popup with new irregularities ---------- */
+function alertHtml(a){return `<div class="al ${a.sev}"><b>${esc(a.title)}</b><div>${esc(a.text)}</div>${a.action==='notify'?'<button class="go" data-perm>Включи известията</button>':''}</div>`}
+function showNew(force){
+ const list=force?ALERTS:ALERTS.filter(a=>a.sev!=='blue'&&!D.seen[a.key]);
+ if(!list.length){if(force)openPop('Няма сигнали','<div class="empty">Всичко изглежда наред за този месец.</div>');return}
+ openPop(list.length===1?'Внимание':list.length+' сигнала',list.map(alertHtml).join(''));
+ if(!force){list.forEach(a=>D.seen[a.key]=1);persist()}
+}
+function openPop(t,h){$('#popT').textContent=t;$('#popList').innerHTML=h;$('#pop').classList.add('on')}
+$('#popOk').onclick=()=>$('#pop').classList.remove('on');
+$('#bell').onclick=()=>showNew(true);
+
+/* ---------- render ---------- */
+function render(){
+ const T=K.totals(D,month),cur=month===K.ymOf(now());
+ $('#mName').textContent=K.monthName(month);
+ $('#net').textContent=m$(T.inc-T.exp-T.sav);
+ $('#inc').textContent=m$(T.inc);$('#exp').textContent=m$(T.exp);$('#sav').textContent=m$(T.sav);
+ if(T.inc>0){const r=Math.max(0,(T.inc-T.exp)/T.inc*100),tg=+D.settings.savingsTarget||20;$('#rateBar').style.width=Math.min(100,r)+'%';$('#rateTxt').textContent='Остават '+r.toFixed(0)+'% от приходите · цел '+tg+'%'}
+ else{$('#rateBar').style.width='0';$('#rateTxt').textContent=cur?'Още няма въведен приход за месеца.':'Няма приход за този месец.'}
+ const n=ALERTS.filter(a=>a.sev!=='blue').length;$('#bellN').hidden=!n;$('#bellN').textContent=n;
+
+ $('#homeAlerts').innerHTML=ALERTS.slice(0,4).map(alertHtml).join('')+(ALERTS.length>4?`<button class="more" id="allAl">Всички ${ALERTS.length} сигнала ›</button>`:'');
+ $('#startCard').hidden=Object.keys(D.rec).length>0||Object.keys(D.tx).length>0;
+
+ const up=K.upcoming(D,now());
+ $('#upList').innerHTML=up.length?up.map(u=>`<button class="tap" data-rec="${esc(u.rid)}"><div class="row"><div class="ic" style="background:${(K.CAT[u.cat]||{}).col||'#5a6275'}">${esc(u.date.slice(8))}</div><div class="t"><b>${esc(u.name)}${u.changed?'<span class="tag">променена</span>':''}</b><span class="mute">${fdate(u.date)}</span></div><div class="amt">${m$(u.amt)}</div></div></button>`).join('')+`<div class="mute" style="margin-top:8px">Общо до края на месеца: <b>${m$(up.reduce((s,u)=>s+u.amt,0))}</b></div>`:'<div class="empty">'+(Object.keys(D.rec).length?'Всички обичайни плащания за месеца са записани.':'Няма въведени обичайни разходи.')+'</div>';
+
+ const cats=Object.entries(T.by).sort((a,b)=>b[1]-a[1]);
+ $('#cats').innerHTML=cats.length?cats.map(([k,v])=>{const lim=+D.budgets[k]||0,p=lim?v/lim*100:v/cats[0][1]*100,cl=lim?(p>100?'x':p>=80?'w':''):'';
+  return `<div class="cb"><div class="h"><span>${esc((K.CAT[k]||{}).name||k)}</span><span class="num">${m$(v)}${lim?' <span class="mute">/ '+m$(lim)+'</span>':''}</span></div><div class="track"><i class="${cl}" style="width:${Math.min(100,p)}%;${cl?'':'background:'+((K.CAT[k]||{}).col||'')}"></i></div></div>`}).join(''):'<div class="empty">Няма разходи за този месец.</div>';
+
+ const all=Object.entries(D.tx).sort((a,b)=>(b[1].date+(b[1].ts||0)).localeCompare(a[1].date+(a[1].ts||0)));
+ $('#recent').innerHTML=all.length?all.slice(0,6).map(rowHtml).join(''):'<div class="empty">Тук ще се появят записите ти.</div>';
+
+ const q=$('#q').value.trim().toLowerCase();
+ const list=all.filter(([,t])=>t.date.slice(0,7)===month&&(opsFilter==='all'||(opsFilter==='in'?t.type==='in':opsFilter==='auto'?t.auto:opsFilter==='save'?t.cat==='save':t.type==='out'&&!t.auto&&t.cat!=='save'))&&(!q||((t.note||'')+' '+((K.CAT[t.cat]||{}).name||'')).toLowerCase().includes(q)));
+ let last='',h='';for(const r of list){if(r[1].date!==last){last=r[1].date;h+=`<div class="day">${fdate(last)}</div>`}h+=rowHtml(r)}
+ $('#opsList').innerHTML=h||'<div class="empty">Няма записи за този месец и филтър.</div>';
+ $('#opsF').innerHTML=[['all','Всички'],['manual','Изключения'],['auto','Обичайни'],['in','Приходи'],['save','Спестявания']].map(([k,n])=>`<button class="chip${opsFilter===k?' on':''}" data-f="${k}">${n}</button>`).join('');
+
+ const recs=Object.entries(D.rec).filter(([,r])=>r.active).sort((a,b)=>a[1].day-b[1].day);
+ $('#recTotal').textContent=recs.length?m$(recs.reduce((s,[,r])=>s+r.amt,0))+' на месец':'';
+ const ymNow=K.ymOf(now());
+ $('#recList').innerHTML=recs.length?'<div class="card">'+recs.map(([id,r])=>{const p=D.posted[id+'|'+ymNow];const t=p&&p!=='skip'?D.tx[p]:null;
+  const st=p==='skip'?'този месец — без плащане':t?'платено '+fdate(t.date)+(t.amt!==r.amt?' · '+m$(t.amt):''):p?'изтрито за този месец':'предстои на '+Math.min(r.day,K.dim(ymNow))+'-о'+(r.ovr&&r.ovr[ymNow]!=null?' · '+m$(r.ovr[ymNow]):'');
+  return `<button class="tap" data-rec="${esc(id)}"><div class="row"><div class="ic" style="background:${(K.CAT[r.cat]||{}).col}">${r.day}</div><div class="t"><b>${esc(r.name)}</b><span class="mute">${esc(st)}</span></div><div class="amt">${m$(r.amt)}</div></div></button>`}).join('')+'</div>':'<div class="card empty">Добави разходите, които плащаш всеки месец. Те ще се записват сами, а ти ще въвеждаш само изключенията.</div>';
+
+ $('#budList').innerHTML=K.OUT.map(([k,n])=>`<div class="bud"><div><div>${esc(n)}</div><div class="mute">${m$(T.by[k]||0)} този месец</div></div><input inputmode="decimal" data-bud="${k}" aria-label="Лимит ${esc(n)}" placeholder="—" value="${D.budgets[k]??''}"></div>`).join('');
+ let need=0,want=0;for(const [k,v] of Object.entries(T.by))(((K.CAT[k]||{}).kind==='need')?need+=v:want+=v);
+ $('#rule').innerHTML=[['Нужди',need,.5],['Желания',want,.3],['Спестявания',Math.max(0,T.inc-T.exp),.2]].map(([n,v,p])=>`<div><span class="mute">${n} · ${p*100}%</span><b>${m$(v)}</b><span class="mute">план ${m$(T.inc*p)}</span></div>`).join('');
+
+ const gl=Object.entries(D.goals);
+ $('#goalList').innerHTML=gl.length?gl.map(([id,g])=>goalCard(id,g)).join(''):'<div class="card empty">Целта превръща „ще спестявам“ в конкретна сума на месец.</div>';
+
+ const off=notifyOff();
+ $('#notifState').textContent=A?(off?'Изключени — няма да получаваш напомняния.':'Включени. Получаваш напомняне ден преди всяко обичайно плащане, сигнал при липсващ приход и дневно резюме при отклонения.'):'Известията работят в приложението на телефона.';
+ $('#permBtn').hidden=!off;
+ const S=D.settings;
+ setV('#sIncDay',S.incomeDay??'');setV('#sIncAmt',S.expectedIncome??'');setV('#sRate',S.savingsTarget);setV('#sHour',S.notifyHour);setV('#sIdle',S.idleDays);
+ try{$('#ver').textContent='Касичка '+(A?A.version():'web')}catch(e){}
+}
+function setV(s,v){const e=$(s);if(document.activeElement!==e)e.value=v}
+function rowHtml([id,t]){const c=K.CAT[t.cat]||{name:t.cat,col:'#5a6275'};const cls=t.type==='in'?'in':t.cat==='save'?'sv':'';
+ return `<button class="tap" data-tx="${esc(id)}"><div class="row"><div class="ic" style="background:${c.col}">${esc(c.name.slice(0,1))}</div><div class="t"><b>${esc(t.note||c.name)}${t.auto?'<span class="tag">обичаен</span>':''}</b><span class="mute">${esc(c.name)} · ${fdate(t.date)}</span></div><div class="amt ${cls}">${t.type==='in'?'+':'−'}${m$(t.amt)}</div></div></button>`}
+function monthsLeft(date){const [y,m]=date.split('-').map(Number),n=now();return Math.max(1,(y-n.getFullYear())*12+(m-1-n.getMonth())+1)}
+function goalCard(id,g){const left=Math.max(0,g.target-g.saved),p=g.target?Math.min(100,g.saved/g.target*100):0;
+ const plan=left<=0?'<span class="done">Целта е постигната</span>':g.date?`Нужни са ${m$(left/monthsLeft(g.date))} на месец до ${fdate(g.date)}`:`Остават ${m$(left)}`;
+ return `<div class="card goal"><div class="gtop"><h3>${esc(g.name)}</h3><button class="more" data-eg="${esc(id)}">Редактирай</button></div>
+ <div class="gnum">${m$(g.saved)} <span class="mute">от ${m$(g.target)} · ${p.toFixed(0)}%</span></div><div class="track"><i style="width:${p}%"></i></div><div class="mute" style="margin-top:8px">${plan}</div>
+ <div class="gact"><input inputmode="decimal" id="dep-${esc(id)}" placeholder="Сума, €" aria-label="Сума"><button class="btn" data-dep="${esc(id)}">Внеси</button><button class="btn ghost" data-wd="${esc(id)}">Изтегли</button></div></div>`}
+
+/* ---------- navigation ---------- */
+const TITLES={home:'Касичка',ops:'Операции',rec:'Обичайни разходи',plan:'План',set:'Настройки'};
+function go(v){view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav.bn button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+ $('#ttl').textContent=TITLES[v];$('#monthBox').hidden=!(v==='home'||v==='ops');$('#fab').hidden=v==='set';scrollTo(0,0)}
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.closest('#allAl')){showNew(true);return}
+ if(t.closest('[data-perm]')){$('#pop').classList.remove('on');try{A&&A.askNotify()}catch(x){}return}
+ const g=t.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const f=t.closest('[data-f]');if(f){opsFilter=f.dataset.f;render();return}
+ const x=t.closest('[data-tx]');if(x){openTx(x.dataset.tx);return}
+ const r=t.closest('[data-rec]');if(r){openRec(r.dataset.rec);return}
+ const eg=t.closest('[data-eg]');if(eg){openGoal(eg.dataset.eg);return}
+ const dp=t.closest('[data-dep],[data-wd]');if(dp){moveGoal(dp.dataset.dep||dp.dataset.wd,!!dp.dataset.dep);return}
+ if(t.closest('[data-close]')||t===$('#scrim'))closeSheets();
+});
+$('#mPrev').onclick=()=>{month=K.addMonths(month,-1);render()};
+$('#mNext').onclick=()=>{month=K.addMonths(month,1);render()};
+$('#q').addEventListener('input',render);
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.bud;if(!k)return;const v=num(e.target.value);
+ change(()=>{if(v>0)D.budgets[k]=v;else delete D.budgets[k]})});
+const setMap={sIncDay:['incomeDay',1,28,true],sIncAmt:['expectedIncome',1,1e7,true],sRate:['savingsTarget',0,90],sHour:['notifyHour',6,22],sIdle:['idleDays',2,30]};
+for(const [id,[key,lo,hi,opt]] of Object.entries(setMap))$('#'+id).addEventListener('change',e=>{const v=num(e.target.value);
+ change(()=>{if(opt&&e.target.value.trim()==='')D.settings[key]=null;else if(v>=lo&&v<=hi)D.settings[key]=key==='expectedIncome'?v:Math.round(v)},'Запазено')});
+
+/* ---------- sheets ---------- */
+function openSheet(s){$('#scrim').classList.add('on');s.classList.add('on')}
+function closeSheets(){$$('.sheet').forEach(s=>s.classList.remove('on'));$('#scrim').classList.remove('on');document.activeElement&&document.activeElement.blur()}
+window.onBack=()=>{if($('#pop').classList.contains('on')){$('#pop').classList.remove('on');return true}
+ if($$('.sheet.on').length){closeSheets();return true}if(view!=='home'){go('home');return true}return false};
+window.onResumeApp=()=>sync(true);
+window.onPerm=()=>sync(false);
+
+function fillCats(sel){$('#txCat').innerHTML=(txType==='in'?K.IN:K.OUT).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');if(sel)$('#txCat').value=sel}
+function setType(t,sel){txType=t;$$('#txType button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));fillCats(sel)}
+$('#txType').onclick=e=>{const b=e.target.closest('button');if(b&&!editTxAuto())setType(b.dataset.t)};
+const editTxAuto=()=>editTx&&D.tx[editTx]&&D.tx[editTx].auto;
+$('#fab').onclick=()=>{if(view==='rec')openRec(null);else if(view==='plan')openGoal(null);else openTx(null)};
+function openTx(id){editTx=id;const t=id?D.tx[id]:null;
+ if(t&&t.cat==='save'){snack('Спестяванията се управляват от „План“.');go('plan');return}
+ $('#txTitle').textContent=t?(t.auto?'Обичаен разход — изключение':'Редакция'):'Нов запис';
+ $('#txHint').textContent=t&&t.auto?'Обичайната сума е '+m$((D.rec[t.rec]||{}).amt)+'. Промени сумата, ако този път е различна, или изтрий, ако не е платено.':'';
+ setType(t?t.type:'out',t&&t.cat);
+ $('#txAmt').value=t?String(t.amt).replace('.',','):'';$('#txDate').value=t?t.date:(month===K.ymOf(now())?today():month+'-01');
+ $('#txNote').value=t?(t.note||''):'';$('#txErr').textContent='';$('#txDel').hidden=!t;openSheet($('#txSheet'))}
+$('#txForm').onsubmit=e=>{e.preventDefault();const a=num($('#txAmt').value);
+ if(!(a>0)){$('#txErr').textContent='Въведи сума, по-голяма от нула.';return}
+ if(!$('#txDate').value){$('#txErr').textContent='Избери дата.';return}
+ const id=editTx||uid(),old=D.tx[id]||{};
+ closeSheets();
+ change(()=>{D.tx[id]=Object.assign({},old,{type:txType,amt:a,cat:$('#txCat').value,date:$('#txDate').value,note:$('#txNote').value.trim().slice(0,80),ts:old.ts||Date.now()})},editTx?'Запазено':'Записано: '+(txType==='in'?'+':'−')+m$(a))};
+$('#txDel').onclick=()=>{const id=editTx,old=D.tx[id];closeSheets();change(()=>delete D.tx[id],old.auto?'Отбелязано: без плащане този месец.':'Записът е изтрит.',()=>change(()=>D.tx[id]=old))};
+
+function openRec(id){editRec=id;const r=id?D.rec[id]:null,ym=K.ymOf(now());
+ $('#recTitle').textContent=r?r.name:'Нов обичаен разход';
+ $('#rCat').innerHTML=K.OUT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+ $('#rName').value=r?r.name:'';$('#rAmt').value=r?String(r.amt).replace('.',','):'';$('#rDay').value=r?r.day:'';$('#rCat').value=r?r.cat:'bills';
+ const pend=r&&!D.posted[id+'|'+ym];
+ $('#ovrBox').hidden=!pend;
+ const pid=r&&D.posted[id+'|'+ym],ptx=pid&&pid!=='skip'?D.tx[pid]:null;$('#paidLink').hidden=!ptx;
+ if(ptx){$('#paidLink').textContent='Записано за този месец: '+m$(ptx.amt)+' · промени сумата ›';$('#paidLink').onclick=()=>{closeSheets();setTimeout(()=>openTx(pid),250)}}
+ if(pend){const o=r.ovr&&r.ovr[ym];$('#rOvr').value=o?String(o).replace('.',','):'';$('#ovrInfo').textContent=o===0?'Отбелязано: този месец няма плащане.':'Плащането за '+K.monthName(ym)+' още не е записано.';$('#rSkip').textContent=o===0?'Има плащане':'Няма плащане'}
+ $('#recErr').textContent='';$('#recDel').hidden=!r;openSheet($('#recSheet'))}
+$('#newRec').onclick=()=>openRec(null);
+$('#rSkip').onclick=()=>{const r=D.rec[editRec],ym=K.ymOf(now());if(!r)return;closeSheets();
+ const was=r.ovr&&r.ovr[ym]===0;change(()=>{r.ovr=r.ovr||{};if(was)delete r.ovr[ym];else r.ovr[ym]=0},was?'Плащането е върнато.':r.name+': без плащане този месец.')};
+$('#recForm').onsubmit=e=>{e.preventDefault();const n=$('#rName').value.trim(),a=num($('#rAmt').value),d=Math.round(num($('#rDay').value));
+ if(!n){$('#recErr').textContent='Дай име.';return}if(!(a>0)){$('#recErr').textContent='Въведи обичайната сума.';return}if(!(d>=1&&d<=31)){$('#recErr').textContent='Денят е от 1 до 31.';return}
+ const ym=K.ymOf(now()),id=editRec||uid(),old=D.rec[id],o=$('#ovrBox').hidden?NaN:num($('#rOvr').value);
+ closeSheets();
+ change(()=>{const r=Object.assign({start:ym,active:true},old||{},{name:n.slice(0,40),amt:a,day:d,cat:$('#rCat').value});
+  r.ovr=Object.assign({},r.ovr||{});if(o>0&&o!==a)r.ovr[ym]=o;else if(r.ovr[ym]!==0)delete r.ovr[ym];D.rec[id]=r},old?'Запазено':'Добавено: '+n+' — '+m$(a)+' всеки месец на '+d+'-о')};
+$('#recDel').onclick=()=>{const id=editRec,r=D.rec[id];closeSheets();change(()=>{r.active=false},r.name+' спира от следващото плащане. Записаните досега остават.',()=>change(()=>{r.active=true}))};
+
+function openGoal(id){editGoal=id;const g=id?D.goals[id]:null;$('#gTitle').textContent=g?'Редакция на цел':'Нова цел';
+ $('#gName').value=g?g.name:'';$('#gTarget').value=g?String(g.target).replace('.',','):'';$('#gDate').value=g?(g.date||''):'';$('#gErr').textContent='';$('#gDel').hidden=!g;openSheet($('#gSheet'))}
+$('#newGoal').onclick=()=>openGoal(null);
+$('#gForm').onsubmit=e=>{e.preventDefault();const n=$('#gName').value.trim(),t=num($('#gTarget').value);
+ if(!n){$('#gErr').textContent='Дай име на целта.';return}if(!(t>0)){$('#gErr').textContent='Въведи сума.';return}
+ const id=editGoal||uid();closeSheets();change(()=>{D.goals[id]={name:n.slice(0,50),target:t,date:$('#gDate').value,saved:(D.goals[id]||{}).saved||0}})};
+$('#gDel').onclick=()=>{const id=editGoal,old=D.goals[id];closeSheets();change(()=>delete D.goals[id],'Целта е изтрита.',()=>change(()=>D.goals[id]=old))};
+function moveGoal(id,inn){const g=D.goals[id],inp=document.getElementById('dep-'+id),a=num(inp&&inp.value);
+ if(!g||!(a>0)){snack('Въведи сума.');return}if(!inn&&a>g.saved){snack('Можеш да изтеглиш до '+m$(g.saved)+'.');return}
+ change(()=>{g.saved=K.r2(g.saved+(inn?a:-a));D.tx[uid()]=inn?{type:'out',amt:a,cat:'save',date:today(),note:'Към цел: '+g.name,ts:Date.now()}:{type:'in',amt:a,cat:'extra',date:today(),note:'От цел: '+g.name,ts:Date.now()}},(inn?'Внесени ':'Изтеглени ')+m$(a))}
+
+/* ---------- settings ---------- */
+$('#permBtn').onclick=()=>{try{A&&A.askNotify()}catch(e){}};
+$('#testBtn').onclick=()=>{if(!A){snack('Работи в приложението на телефона.');return}A.notifyNow('Касичка','Известията работят. Така ще ти казвам за отклонения и предстоящи плащания.',7)};
+$('#expBtn').onclick=()=>{const j=JSON.stringify(D);if(A)A.share(j);else{try{navigator.clipboard.writeText(j);snack('Копирано.')}catch(e){}}};
+$('#impBtn').onclick=()=>{$('#impTxt').value='';$('#impErr').textContent='';openSheet($('#impSheet'))};
+$('#impGo').onclick=()=>{try{const d=JSON.parse($('#impTxt').value);if(!d||typeof d.tx!=='object')throw 0;closeSheets();change(()=>{D=K.normalize(d)},'Данните са възстановени.')}catch(e){$('#impErr').textContent='Това не е архив на Касичка.'}};
+
+let st;function snack(t,undo){$('#snackT').textContent=t;$('#snackU').hidden=!undo;$('#snackU').onclick=()=>{$('#snack').classList.remove('on');undo&&undo()};$('#snack').classList.add('on');clearTimeout(st);st=setTimeout(()=>$('#snack').classList.remove('on'),undo?6000:3200)}
+
+sync(true);
+}
+</script>
+</body>
+</html>

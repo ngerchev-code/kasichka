@@ -28,7 +28,7 @@
   const at = (ds, hour) => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d, hour, 0, 0).getTime(); };
 
   function empty() {
-    return { v: 1, tx: {}, rec: {}, budgets: {}, goals: {}, posted: {}, seen: {}, notified: {},
+    return { v: 1, tx: {}, rec: {}, budgets: {}, goals: {}, posted: {}, seen: {}, notified: {}, seenWeek: {},
       settings: { incomeDay: null, expectedIncome: null, savingsTarget: 20, notifyHour: 9, idleDays: 7 } };
   }
   function normalize(d) {
@@ -55,7 +55,7 @@
           else {
             const id = 'a' + rid + ym.replace('-', '');
             D.tx[id] = { type: r.type === 'in' ? 'in' : 'out', amt: r2(ovr != null ? ovr : r.amt), cat: r.cat, date: dueDate(ym, r.day),
-              note: r.name, rec: rid, auto: true, ts: now.getTime() };
+              note: r.name, rec: rid, auto: true, pending: true, ts: now.getTime() };
             if (r.type === 'in') D.tx[id].src = r.src || r.name;
             D.posted[key] = id; made.push(id);
           }
@@ -157,6 +157,14 @@
             ' ще липсват около ' + fmt(T.exp + T.sav + upSum - base) + '.' });
     }
 
+    for (const k of WEEKLY) {
+      const lim = +D.budgets[k]; if (!lim) continue;
+      const w = weekBudget(D, now, k), n = (CAT[k] || {}).name || k;
+      if (w.spent > w.limit) A.push({ key: 'wk|' + w.key + '|' + k + '|over', sev: 'red', title: n + ': седмичният бюджет е надвишен',
+        text: 'Седмица ' + w.label + ': ' + fmt(w.spent) + ' при бюджет ' + fmt(w.limit) + ' (+' + fmt(w.spent - w.limit) + ').' });
+      else if (w.spent >= w.limit * 0.8) A.push({ key: 'wk|' + w.key + '|' + k + '|80', sev: 'blue', title: n + ': остават ' + fmt(w.limit - w.spent) + ' за седмицата',
+        text: 'Седмица ' + w.label + ', бюджет ' + fmt(w.limit) + '.' });
+    }
     for (const [k, b] of Object.entries(D.budgets)) {
       const v = T.by[k] || 0, lim = +b;
       if (!lim || v < lim * 0.8) continue;
@@ -236,11 +244,14 @@
     }
     if (F.firstNegative) push(at(F.firstNegative.date, hour) - 2 * 864e5 > nowMs ? at(F.firstNegative.date, hour) - 2 * 864e5 : at(F.firstNegative.date, hour),
       'Портфейлът отива под нула', 'На ' + F.firstNegative.date.split('-').reverse().join('.') + ' след „' + F.firstNegative.name + '“ ще бъде ' + fmt(F.firstNegative.bal) + '.');
-    /* Weekly summary on the next two Sundays. */
+    const pend = Object.values(D.tx).filter(t => t.pending).length;
+    if (pend) { const t = new Date(now); t.setHours(hour + 9 > 21 ? 21 : hour + 9, 0, 0, 0); if (t.getTime() <= nowMs) t.setDate(t.getDate() + 1);
+      push(t.getTime(), pend + (pend === 1 ? ' плащане чака' : ' плащания чакат') + ' потвърждение', 'Отвори Касичка и потвърди дали са минали и с каква сума.'); }
+    /* Weekly report on the next two Sundays at 20:00. */
     for (let w = 0, d = new Date(now); w < 2; d.setDate(d.getDate() + 1)) {
       if (d.getDay() !== 0) continue;
       const ds = dateStr(d), past = F.events.filter(e => e.date <= ds), b = F.hasWallet ? (past.length ? past[past.length - 1].bal : F.balance) : null;
-      push(at(ds, 19), 'Седмицата в Касичка', b != null ? 'Очакван портфейл: ' + fmt(b) + '. Отвори, за да видиш движенията и изключенията.' : 'Отвори, за да видиш движенията и изключенията.');
+      push(at(ds, 20), 'Седмичният отчет е готов', (b != null ? 'Виртуален портфейл: ' + fmt(b) + '. ' : '') + 'Отвори Касичка, сравни с реалните пари и потвърди плащанията.');
       w++;
     }
     for (const m of [ym, addMonths(ym, 1)]) {
@@ -302,6 +313,68 @@
     return out;
   }
 
+  /* Food and pocket money: the monthly limit split into 4 periods (1–7, 8–14, 15–21, 22–end). */
+  const WEEKLY = ['food', 'pocket'];
+  function period(now) {
+    const d = now.getDate(), ym = ymOf(now), i = Math.min(3, Math.floor((d - 1) / 7));
+    const from = i * 7 + 1, to = i === 3 ? dim(ym) : from + 6;
+    return { i, from: ym + '-' + pad(from), to: ym + '-' + pad(to), key: ym + 'w' + (i + 1), label: from + '–' + to + '.' + ym.slice(5), daysLeft: to - d + 1 };
+  }
+  function weekBudget(D, now, cat) {
+    const P = period(now), limit = r2((+D.budgets[cat] || 0) / 4);
+    let spent = 0;
+    for (const t of Object.values(D.tx)) if (t.type === 'out' && t.cat === cat && t.date >= P.from && t.date <= P.to) spent += t.amt;
+    return Object.assign(P, { cat, limit, spent: r2(spent), left: r2(limit - spent) });
+  }
+
+  /* Week report, Monday to Sunday, for the week that ends on `sunday` (a date string). */
+  function weekReport(D, sunday) {
+    const [y, m, d] = sunday.split('-').map(Number), end = new Date(y, m - 1, d), start = new Date(y, m - 1, d - 6);
+    const from = dateStr(start), to = sunday, pf = dateStr(new Date(y, m - 1, d - 13)), pt = dateStr(new Date(y, m - 1, d - 7));
+    let inc = 0, exp = 0, sav = 0, prev = 0; const by = {}, list = [];
+    for (const t of Object.values(D.tx)) {
+      if (!t.date) continue;
+      if (t.date >= pf && t.date <= pt && t.type === 'out' && t.cat !== 'save') prev += t.amt;
+      if (t.date < from || t.date > to) continue;
+      if (t.type === 'in') inc += t.amt; else if (t.cat === 'save') sav += t.amt; else { exp += t.amt; by[t.cat] = (by[t.cat] || 0) + t.amt; list.push(t); }
+    }
+    list.sort((a, b) => b.amt - a.amt);
+    const wEnd = walletBalance(D, end), wStart = walletBalance(D, new Date(y, m - 1, d - 7));
+    return { from, to, inc: r2(inc), exp: r2(exp), sav: r2(sav), prev: r2(prev), by, top: list.slice(0, 5),
+      walletStart: wStart, walletEnd: wEnd, pending: Object.values(D.tx).filter(t => t.pending).length };
+  }
+
+  /* The virtual banker: short, data-based nudges toward control and saving. */
+  function banker(D, now) {
+    const out = [], ym = ymOf(now), T = totals(D, ym), H = history(D, ym), F = freeToSpend(D, now);
+    const goals = Object.entries(D.goals || {}), tgt = +D.settings.savingsTarget || 20;
+    for (const k of WEEKLY) {
+      if (!+D.budgets[k]) continue;
+      const w = weekBudget(D, now, k), n = (CAT[k] || {}).name;
+      if (w.left > 0) out.push({ tone: 'ok', text: n + ': остават ' + fmt(w.left) + ' за тази седмица (до ' + w.to.slice(8) + '-о) — около ' + fmt(w.left / w.daysLeft) + ' на ден.' });
+      else out.push({ tone: 'warn', text: n + ': седмичният бюджет е изчерпан. До ' + w.to.slice(8) + '-о опитай без нови разходи тук.' });
+    }
+    if (F && F.free > 50 && goals.length) {
+      const amt = Math.floor(F.free * 0.25 / 10) * 10;
+      if (amt >= 10) out.push({ tone: 'save', text: 'Имаш ' + fmt(F.free) + ' свободни до края на месеца. Задели ' + fmt(amt) + ' към „' + goals[0][1].name + '“ сега — после няма да ти липсват.', action: { goal: goals[0][0], amt } });
+    }
+    if (!goals.length && (T.inc > 0 || H.inc > 0)) {
+      const base = H.exp > 0 ? H.exp : T.exp;
+      if (base > 0) out.push({ tone: 'save', text: 'Нямаш резерв. Добрата практика е 3 месеца разходи — за теб около ' + fmt(Math.round(base * 3 / 100) * 100) + '. Създай цел „Резерв“ в План.' });
+    }
+    if (H.months >= 2) for (const [k, v] of Object.entries(T.by)) {
+      const a = H.by[k] || 0;
+      if (a > 50 && now.getDate() >= 20 && v < a * 0.85) { out.push({ tone: 'ok', text: 'Браво: ' + (CAT[k] || {}).name + ' е с ' + Math.round((1 - v / a) * 100) + '% под обичайното този месец.' }); break; }
+    }
+    if (T.inc > 0) {
+      const rate = (T.inc - T.exp) / T.inc * 100;
+      if (rate >= tgt) out.push({ tone: 'ok', text: 'Спестяваш ' + Math.round(rate) + '% от приходите — над целта от ' + tgt + '%.' });
+    }
+    const big = Object.values(D.tx).filter(t => t.type === 'out' && !t.auto && t.cat !== 'save' && t.date.slice(0, 7) === ym).sort((a, b) => b.amt - a.amt)[0];
+    if (big && (F ? big.amt > F.base * 0.1 : big.amt >= 200)) out.push({ tone: 'tip', text: 'Правило за 24 часа: преди покупка над ' + fmt(Math.round(big.amt / 10) * 10) + ' изчакай един ден. Най-големият ти разход този месец беше „' + (big.note || (CAT[big.cat] || {}).name) + '“.' });
+    return out;
+  }
+
   /* Wallet: the amount the user said he has, plus everything recorded after that moment. */
   function walletBalance(D, now) {
     const w = D.settings.wallet;
@@ -345,6 +418,6 @@
   }
 
   root.K = { OUT, IN, SAVE, CAT, pad, ymOf, dateStr, dim, addMonths, dueDate, r2, empty, normalize, catchUp,
-    totals, history, incomeDay, expectedIncome, upcoming, alerts, plan, fmt, monthName, monthShort, yearly, walletBalance, events, forecast, freeToSpend, months };
+    totals, history, incomeDay, expectedIncome, upcoming, alerts, plan, fmt, monthName, monthShort, yearly, walletBalance, WEEKLY, period, weekBudget, weekReport, banker, events, forecast, freeToSpend, months };
   if (typeof module !== 'undefined') module.exports = root.K;
 })(typeof window !== 'undefined' ? window : globalThis);

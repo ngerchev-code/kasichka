@@ -178,6 +178,23 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
 .wset{display:flex;gap:8px;margin-top:10px}.wset input{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:18px}
 .bal{font-size:12px;color:var(--mute);font-weight:400}.bal.neg{color:var(--dn);font-weight:600}
 .mv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.mv:last-child{border-bottom:0}.mv b{font-family:Onest}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.vr button{background:rgba(255,255,255,.14);border:0;border-radius:14px;padding:10px 12px;color:#fff;text-align:start}
+.vr span{display:block;font-size:12px;opacity:.85}.vr b{font:700 18px Onest,sans-serif;overflow-wrap:anywhere}
+.vdiff{grid-column:1/-1;font-size:13px;text-align:center;padding:6px;border-radius:10px;background:rgba(0,0,0,.18)}
+.cf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.cf .ct{display:flex;justify-content:space-between;gap:8px}.cf .ct b{font-family:Onest;white-space:nowrap}
+.cf .b3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.cf .b3 button{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.cf .b3 .y{background:var(--co);border-color:var(--co);color:#fff}
+.tag.pend{background:#fff1c2;color:#7a5200}
+.rp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}.rp div{background:var(--zone);border-radius:12px;padding:8px 10px}.rp b{display:block;font:700 17px Onest}
+.rp-h{font-weight:600;margin:12px 0 4px}
+.bk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.bk:last-child{border-bottom:0}
+.bk i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:14px}
+.bk .ok{background:var(--up)}.bk .warn{background:var(--dn)}.bk .save{background:var(--co)}.bk .tip{background:#c48a00}
+.bk button{margin-top:6px;height:38px;border:0;border-radius:10px;background:var(--co);color:#fff;font-weight:600;padding:0 12px}
+.wk{font-size:13px;margin-top:4px}
 .snack{position:fixed;left:16px;right:16px;bottom:156px;background:#0b0f1a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:12;visibility:hidden;opacity:0;transform:translateY(20px);transition:opacity .2s,transform .2s,visibility .2s}
 .snack.on{transform:none;visibility:visible;opacity:1}
 .snack button{background:none;border:0;color:#9fb3ff;font-weight:700;min-height:44px}
@@ -207,6 +224,7 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
     <div class="rate"><i id="rateBar"></i></div>
     <div class="ratet" id="rateTxt"></div>
     <div class="free" id="free" hidden><span id="freeT"></span><b id="freeV"></b></div>
+    <div class="vr" id="vr" hidden><button id="vrV"><span>Виртуален портфейл</span><b id="vrVv"></b></button><button id="vrR"><span id="vrRl">Реално имам</span><b id="vrRv"></b></button><div class="vdiff" id="vrD"></div></div>
    </div>
    <div class="qa"><button class="o" id="qaOut"><b>−</b> Разход</button><button class="i" id="qaIn"><b>+</b> Приход</button></div>
   </div>
@@ -218,6 +236,7 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
   <div id="updBox"></div>
   <div class="card" id="incAsk" hidden><h2>Влезе ли приходът?</h2><div class="mute" id="incAskT"></div><button class="btn wide" id="incAskB" style="margin-top:10px"></button></div>
   <div id="homeAlerts"></div>
+  <div class="card" id="bankCard" hidden><h2>Твоят банкер</h2><div id="bankList"></div></div>
   <div class="card" id="startCard" hidden>
    <h2>Първи стъпки</h2>
    <div class="mute" style="margin-bottom:10px">1. Въведи обичайните си месечни разходи — наем, ток, лизинг, телефон. Те ще се записват сами на падежа.<br>2. Въвеждай приходите, когато влязат.<br>3. Добавяй само изключенията — нещо извън обичайното или различна сума.</div>
@@ -257,6 +276,7 @@ nav.bn button.on svg{background:var(--zone);padding:4px 18px}
  </section>
 
  <section class="view" id="v-stat">
+  <button class="btn wide" id="wkBtn" style="margin-top:14px">Седмичен отчет</button>
   <div class="card"><h2>Последните 6 месеца</h2>
    <div class="bars" id="barsM"></div>
    <div class="leg"><span><i style="background:#0a8a55"></i>Приходи</span><span><i style="background:var(--co)"></i>Разходи и спестено</span></div>
@@ -419,8 +439,9 @@ const now=()=>new Date();
 const today=()=>K.dateStr(now());
 const fdate=d=>{const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y};
 
-let D=K.empty(),walEditing=false,MOVES=[];
+let D=K.empty(),walEditing=false,MOVES=[],BKL=[];
 try{const raw=A?A.load():localStorage.getItem('kasichka');if(raw)D=K.normalize(JSON.parse(raw))}catch(e){}
+{const w=D.settings.wallet;if(w&&!w.v2){w.date=w.date.slice(0,8)+'01';w.ts=0;w.v2=1}}
 let month=K.ymOf(now()),view='home',opsFilter='all',txType='out',editTx=null,editRec=null,editGoal=null,ALERTS=[];
 
 function persist(){const j=JSON.stringify(D);try{if(A)A.save(j);else localStorage.setItem('kasichka',j)}catch(e){}}
@@ -429,7 +450,7 @@ function sync(popup){
  const made=K.catchUp(D,now());if(made.length){MOVES=MOVES.concat(made)}
  ALERTS=K.alerts(D,now(),{notifyOff:notifyOff()});
  D.notified=D.notified||{};
- for(const a of ALERTS)if(a.key.startsWith('bud|')&&a.key.endsWith('|over')&&!D.notified[a.key]){D.notified[a.key]=1;try{A&&A.notifyNow('🔴 '+a.title,a.text,2000+Object.keys(D.notified).length%500)}catch(e){}}
+ for(const a of ALERTS)if((a.key.startsWith('bud|')||a.key.startsWith('wk|'))&&a.key.endsWith('|over')&&!D.notified[a.key]){D.notified[a.key]=1;try{A&&A.notifyNow('🔴 '+a.title,a.text,2000+Object.keys(D.notified).length%500)}catch(e){}}
  persist();
  try{if(A)A.schedule(JSON.stringify(K.plan(D,now(),ALERTS)))}catch(e){}
  render();
@@ -442,7 +463,44 @@ function alertHtml(a){return `<div class="al ${a.sev}"><b>${esc(a.title)}</b><di
 function movesHtml(){const L=MOVES.map(id=>D.tx[id]).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date));if(!L.length)return'';
  const bal=K.walletBalance(D,now());
  return '<div class="al blue"><b>Движения по графика</b>'+L.map(t=>`<div class="mv"><span>${fdate(t.date)} · ${esc(t.note||'')}</span><b class="${t.type==='in'?'in':''}" style="color:${t.type==='in'?'var(--up)':'inherit'}">${t.type==='in'?'+':'−'}${m$(t.amt)}</b></div>`).join('')+(bal!=null?`<div class="mv"><span>Портфейл сега</span><b>${m$(bal)}</b></div>`:'')+'</div>'}
-function showNew(force){
+function pendingList(){return Object.entries(D.tx).filter(([,t])=>t.pending).sort((a,b)=>a[1].date.localeCompare(b[1].date))}
+function confirmHtml(){const L=pendingList();const bal=K.walletBalance(D,now());
+ return '<div class="mute">Движенията по графика са записани виртуално. Потвърди всяко — мина ли и с тази сума ли.</div>'+L.map(([id,t])=>`<div class="cf"><div class="ct"><span>${fdate(t.date)} · ${esc(t.note||'')}</span><b style="color:${t.type==='in'?'var(--up)':'inherit'}">${t.type==='in'?'+':'−'}${m$(t.amt)}</b></div><div class="b3"><button class="y" data-cf="ok" data-id="${esc(id)}">${t.type==='in'?'Влезе':'Платено'}</button><button data-cf="edit" data-id="${esc(id)}">Друга сума</button><button data-cf="no" data-id="${esc(id)}">${t.type==='in'?'Не влезе':'Не е платено'}</button></div></div>`).join('')+(bal!=null?`<div class="mv"><span>Виртуален портфейл</span><b>${m$(bal)}</b></div>`:'')}
+function showConfirm(){const L=pendingList();if(!L.length)return false;openPop(L.length===1?'Потвърди плащане':'Потвърди '+L.length+' движения',confirmHtml());$('#popOk').textContent='По-късно';return true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;const id=b.dataset.id,t=D.tx[id];if(!t)return;
+ if(b.dataset.cf==='ok'){delete t.pending;persist()}
+ else if(b.dataset.cf==='no'){delete D.tx[id];persist();snack(t.type==='in'?'Отбелязано: не е влязло.':'Отбелязано: не е платено този месец.')}
+ else{$('#pop').classList.remove('on');openTx(id);return}
+ sync(false);if(!showConfirm()){$('#pop').classList.remove('on');$('#popOk').textContent='Разбрах';afterConfirm()}});
+function afterConfirm(){if(!showWeek())showNew(false,true)}
+/* ---------- weekly report (Sunday 20:00) ---------- */
+function lastSunday(){const d=now();const back=d.getDay();const s=new Date(d.getFullYear(),d.getMonth(),d.getDate()-back);if(back===0&&d.getHours()<20)s.setDate(s.getDate()-7);return K.dateStr(s)}
+function weekHtml(sun){const R=K.weekReport(D,sun),ch=R.prev>0?Math.round((R.exp/R.prev-1)*100):null,cats=Object.entries(R.by).sort((a,b)=>b[1]-a[1]);
+ const wk=K.WEEKLY.filter(k=>+D.budgets[k]).map(k=>{const w=K.weekBudget(D,new Date(sun+'T12:00'),k);return `<div class="mv"><span>${esc(K.CAT[k].name)} · ${w.label}</span><b class="${w.spent>w.limit?'red':''}">${m$(w.spent)} / ${m$(w.limit)}</b></div>`}).join('');
+ const R2=D.settings.real,V=K.walletBalance(D,now());
+ return `<div class="mute">${fdate(R.from)} – ${fdate(R.to)}</div>
+ <div class="rp"><div><span class="mute">Приходи</span><b style="color:var(--up)">+${m$(R.inc)}</b></div><div><span class="mute">Разходи</span><b>−${m$(R.exp)}</b><span class="mute">${ch==null?'':(ch>0?'+':'')+ch+'% спрямо мин. седмица'}</span></div>
+ ${R.walletEnd!=null?`<div><span class="mute">Портфейл в началото</span><b>${m$(R.walletStart)}</b></div><div><span class="mute">Портфейл в края</span><b>${m$(R.walletEnd)}</b></div>`:''}</div>
+ ${wk?'<div class="rp-h">Седмичен бюджет</div>'+wk:''}
+ ${cats.length?'<div class="rp-h">По категории</div>'+cats.slice(0,5).map(([k,v])=>`<div class="mv"><span>${esc((K.CAT[k]||{}).name||k)}</span><b>${m$(v)}</b></div>`).join(''):''}
+ ${R.top.length?'<div class="rp-h">Най-големи разходи</div>'+R.top.slice(0,3).map(t=>`<div class="mv"><span>${fdate(t.date)} · ${esc(t.note||(K.CAT[t.cat]||{}).name)}</span><b>${m$(t.amt)}</b></div>`).join(''):''}
+ ${R.pending?`<div class="al amber"><b>${R.pending} движения чакат потвърждение</b></div>`:''}
+ ${V!=null?`<div class="rp-h">Сравни с реалните пари</div><div class="mute">Виртуален портфейл сега: <b>${m$(V)}</b>. Колко имаш реално (в брой и по сметки)?</div><div class="wset"><input id="realIn" inputmode="decimal" placeholder="0,00 €" value="${R2&&R2.date===today()?String(R2.amt).replace('.',','):''}"><button class="btn" id="realSave">Сравни</button></div><div id="realRes" class="mute" style="margin-top:6px"></div>`:''}
+ ${(()=>{const B=K.banker(D,now());return B.length?'<div class="rp-h">Банкерът казва</div>'+B.slice(0,3).map(b=>`<div class="bk"><i class="${b.tone}">${b.tone==='ok'?'✓':b.tone==='warn'?'!':b.tone==='save'?'€':'i'}</i><div>${esc(b.text)}</div></div>`).join(''):''})()}`}
+function showWeek(force){const sun=lastSunday();D.seenWeek=D.seenWeek||{};if(!force&&(D.seenWeek[sun]||Object.keys(D.tx).length===0))return false;
+ openPop('Седмичен отчет',weekHtml(sun));D.seenWeek[sun]=1;persist();return true}
+document.addEventListener('click',e=>{
+ if(e.target.closest('#wkBtn')){showWeek(true);return}
+ if(e.target.closest('#realSave')){const v=num($('#realIn').value);if(!isFinite(v)){$('#realRes').textContent='Въведи сума.';return}
+  D.settings.real={amt:v,date:today(),ts:Date.now()};persist();render();const V=K.walletBalance(D,now()),d=K.r2(v-V);
+  $('#realRes').innerHTML=Math.abs(d)<0.5?'<b style="color:var(--up)">Съвпадат напълно ✓</b>':`Разлика: <b class="${d<0?'red':''}">${d>0?'+':''}${m$(d)}</b> ${d>0?'— имаш повече, отколкото е записано (незаписан приход?).':'— липсват в записите (незаписан разход?).'}<br><button class="btn ghost" id="realFix" style="margin-top:8px;width:100%">Приеми реалната сума за портфейл</button>`}
+ if(e.target.closest('#realFix')){const R=D.settings.real;change(()=>{D.settings.wallet={amt:R.amt,date:R.date,ts:Date.now()}},'Портфейлът е изравнен с реалната сума.');$('#pop').classList.remove('on')}
+ if(e.target.closest('#vrR')){openPop('Колко имаш реално?','<div class="mute">В брой и по всички сметки, в момента.</div><div class="wset"><input id="realIn" inputmode="decimal" placeholder="0,00 €"><button class="btn" id="realSave">Сравни</button></div><div id="realRes" class="mute" style="margin-top:6px"></div>');setTimeout(()=>$('#realIn').focus(),60)}
+ if(e.target.closest('#vrV')){go('home');setTimeout(()=>$('#walCard').scrollIntoView({behavior:'smooth'}),50)}
+ const bb=e.target.closest('[data-bank]');if(bb){const a=(BKL[+bb.dataset.bank]||{}).action;if(a&&D.goals[a.goal]){const g=D.goals[a.goal];change(()=>{g.saved=K.r2(g.saved+a.amt);D.tx[uid()]={type:'out',amt:a.amt,cat:'save',date:today(),note:'Към цел: '+g.name,ts:Date.now()}},'Заделени '+m$(a.amt)+' към „'+g.name+'“')}}
+});
+function showNew(force,skipFlow){
+ if(!force&&!skipFlow){if(showConfirm())return;if(showWeek())return}
  const mv=force?'':movesHtml();MOVES=[];
  const list=force?ALERTS:ALERTS.filter(a=>a.sev!=='blue'&&!D.seen[a.key]);
  if(mv&&!list.length){openPop('Какво се случи',mv);return}
@@ -452,7 +510,7 @@ function showNew(force){
  if(!force){list.forEach(a=>D.seen[a.key]=1);persist()}
 }
 function openPop(t,h){$('#popT').textContent=t;$('#popList').innerHTML=h;$('#pop').classList.add('on')}
-$('#popOk').onclick=()=>$('#pop').classList.remove('on');
+$('#popOk').onclick=()=>{$('#pop').classList.remove('on');if($('#popOk').textContent==='По-късно'){$('#popOk').textContent='Разбрах';afterConfirm()}};
 $('#bell').onclick=()=>showNew(true);
 $('#gear').onclick=()=>go('set');
 
@@ -466,6 +524,13 @@ function render(){
  else{$('#rateBar').style.width='0';$('#rateTxt').textContent=cur?'Още няма въведен приход за месеца.':'Няма приход за този месец.'}
  const F=cur?K.freeToSpend(D,now()):null;$('#free').hidden=!F;
  if(F){$('#freeT').textContent=F.free>=0?'Свободни до края на месеца'+(F.estimated?' (по очаквания приход)':'')+': '+m$(F.free):'Недостиг до края на месеца';$('#freeV').textContent=F.free>=0?m$(F.perDay)+' / ден':m$(F.free)}
+ {const V=K.walletBalance(D,now()),R=D.settings.real;$('#vr').hidden=V==null||!cur;
+  if(V!=null){$('#vrVv').textContent=m$(V);
+   if(R){$('#vrRl').textContent='Реално · '+fdate(R.date);$('#vrRv').textContent=m$(R.amt);const Vat=K.walletBalance(D,new Date(R.ts||Date.now())),d=K.r2(R.amt-Vat);
+    $('#vrD').textContent=Math.abs(d)<0.5?'Съвпадат към '+fdate(R.date)+' ✓':'Разлика към '+fdate(R.date)+': '+(d>0?'+':'')+m$(d)+(d>0?' (имаш повече от записаното)':' (липсват в записите)');}
+   else{$('#vrRl').textContent='Реално имам';$('#vrRv').textContent='въведи';$('#vrD').textContent='Въведи колко пари имаш реално, за да сравним.'}}}
+ const BK=cur?K.banker(D,now()):[];$('#bankCard').hidden=!BK.length;
+ $('#bankList').innerHTML=BK.slice(0,4).map((b,i)=>`<div class="bk"><i class="${b.tone}">${b.tone==='ok'?'✓':b.tone==='warn'?'!':b.tone==='save'?'€':'i'}</i><div>${esc(b.text)}${b.action?`<br><button data-bank="${i}">Задели ${m$(b.action.amt)}</button>`:''}</div></div>`).join('');BKL=BK;
  const n=ALERTS.filter(a=>a.sev!=='blue').length;$('#bellN').hidden=!n;$('#bellN').textContent=n;
 
  $('#homeAlerts').innerHTML=ALERTS.slice(0,4).map(alertHtml).join('')+(ALERTS.length>4?`<button class="more" id="allAl">Всички ${ALERTS.length} сигнала ›</button>`:'');
@@ -475,7 +540,7 @@ function render(){
  $('#startCard').hidden=Object.keys(D.rec).length>0||Object.keys(D.tx).length>0;
 
  const FC=K.forecast(D,now(),35);
- if(!FC.hasWallet||walEditing){$('#walBody').innerHTML=`<div class="mute">${FC.hasWallet?'Колко пари имаш реално в момента?':'Въведи колко пари имаш сега (в брой и по сметки). Оттук нататък приложението движи сумата само — по графика на приходите и обичайните разходи и с всеки твой запис.'}</div><div class="wset"><input id="walIn" inputmode="decimal" placeholder="0,00 €" aria-label="Наличност" value="${FC.hasWallet?String(FC.balance).replace('.',','):''}"><button class="btn" id="walSave">Запази</button></div>`;$('#walEdit').hidden=true}
+ if(!FC.hasWallet||walEditing){$('#walBody').innerHTML=`<div class="mute">${FC.hasWallet?'Колко пари имаш реално в момента?':'Въведи колко пари имаш сега (в брой и по сметки). Оттук нататък приложението движи сумата само — по графика на приходите и обичайните разходи и с всеки твой запис.'}</div><div class="wset"><input id="walIn" inputmode="decimal" placeholder="0,00 €" aria-label="Наличност" value="${FC.hasWallet?String(FC.balance).replace('.',','):''}"><button class="btn" id="walSave">Запази</button></div><div class="fld"><label for="walWhen">Сумата е</label><select id="walWhen"><option value="first">в началото на месеца (към 1-во число)</option><option value="now">сега, в момента</option></select></div>`;$('#walEdit').hidden=true}
  else{const lowE=FC.events.reduce((m,e)=>e.bal<m.bal?e:m,{bal:FC.balance,date:null});
   $('#walBody').innerHTML=`<div class="wbig num${FC.balance<0?' neg':''}">${m$(FC.balance)}</div><div class="mute">наличност днес, ${fdate(K.dateStr(now()))}</div><div class="wrow"><div><span class="mute">След 35 дни</span><b>${m$(FC.end)}</b></div><div><span class="mute">Най-ниско</span><b class="${lowE.bal<0?'red':''}">${m$(lowE.bal)}</b><span class="mute">${lowE.date?fdate(lowE.date):'днес'}</span></div></div>`;$('#walEdit').hidden=false}
  const EV=FC.events;
@@ -508,7 +573,9 @@ function render(){
  {const Tc=K.totals(D,K.ymOf(now()));let over=0,lims=0;
  $('#budList').innerHTML=K.OUT.map(([k,n])=>{const v=Tc.by[k]||0,lim=+D.budgets[k]||0,p=lim?v/lim*100:0;if(lim){lims++;if(v>lim)over++}
   const st=!lim?`${m$(v)} този месец`:v>lim?`<b class="red">Надвишен с ${m$(v-lim)}</b> · ${m$(v)} от ${m$(lim)}`:`${m$(v)} от ${m$(lim)} · остават ${m$(lim-v)}`;
-  return `<div class="bud${lim&&v>lim?' over':''}"><div><div>${esc(n)}</div><div class="mute">${st}</div>${lim?`<div class="track"><i class="${v>lim?'x':p>=80?'w':''}" style="width:${Math.min(100,p)}%"></i></div>`:''}</div><input inputmode="decimal" data-bud="${k}" aria-label="Лимит ${esc(n)}" placeholder="—" value="${D.budgets[k]??''}"></div>`}).join('');
+  const W=lim&&K.WEEKLY.includes(k)?K.weekBudget(D,now(),k):null;
+  const wl=W?`<div class="wk ${W.spent>W.limit?'red':'mute'}"><b>Седмица ${W.label}:</b> ${m$(W.spent)} от ${m$(W.limit)}${W.spent>W.limit?' — надвишен':' · остават '+m$(W.left)}</div><div class="track"><i class="${W.spent>W.limit?'x':W.spent>=W.limit*.8?'w':''}" style="width:${Math.min(100,W.limit?W.spent/W.limit*100:0)}%"></i></div>`:'';
+  return `<div class="bud${(lim&&v>lim)||(W&&W.spent>W.limit)?' over':''}"><div><div>${esc(n)}${W?' <span class="tag">÷ 4 седмици</span>':''}</div><div class="mute">${st}</div>${wl}${lim?`<div class="track"><i class="${v>lim?'x':p>=80?'w':''}" style="width:${Math.min(100,p)}%"></i></div>`:''}</div><input inputmode="decimal" data-bud="${k}" aria-label="Лимит ${esc(n)}" placeholder="—" value="${D.budgets[k]??''}"></div>`}).join('');
  $('#budSum').innerHTML=lims?(over?`<b class="red">${over} ${over===1?'категория е над лимита':'категории са над лимита'}</b> този месец`:`Всички ${lims} лимита са спазени този месец.`):'';}
 
  const gl=Object.entries(D.goals);
@@ -544,7 +611,7 @@ function renderStat(){
 }
 function setV(s,v){const e=$(s);if(document.activeElement!==e)e.value=v}
 function rowHtml([id,t]){const c=K.CAT[t.cat]||{name:t.cat,col:'#5a6275'};const cls=t.type==='in'?'in':t.cat==='save'?'sv':'';
- return `<button class="tap" data-tx="${esc(id)}"><div class="row"><div class="ic" style="background:${c.col}">${esc(c.name.slice(0,1))}</div><div class="t"><b>${esc((t.type==='in'&&t.src)||t.note||c.name)}${t.auto?'<span class="tag">обичаен</span>':''}</b><span class="mute">${esc(c.name)} · ${fdate(t.date)}${t.type==='in'&&t.src&&t.note?' · '+esc(t.note):''}</span></div><div class="amt ${cls}">${t.type==='in'?'+':'−'}${m$(t.amt)}</div></div></button>`}
+ return `<button class="tap" data-tx="${esc(id)}"><div class="row"><div class="ic" style="background:${c.col}">${esc(c.name.slice(0,1))}</div><div class="t"><b>${esc((t.type==='in'&&t.src)||t.note||c.name)}${t.pending?'<span class="tag pend">чака потвърждение</span>':t.auto?'<span class="tag">обичаен</span>':''}</b><span class="mute">${esc(c.name)} · ${fdate(t.date)}${t.type==='in'&&t.src&&t.note?' · '+esc(t.note):''}</span></div><div class="amt ${cls}">${t.type==='in'?'+':'−'}${m$(t.amt)}</div></div></button>`}
 function monthsLeft(date){const [y,m]=date.split('-').map(Number),n=now();return Math.max(1,(y-n.getFullYear())*12+(m-1-n.getMonth())+1)}
 function goalCard(id,g){const left=Math.max(0,g.target-g.saved),p=g.target?Math.min(100,g.saved/g.target*100):0;
  const plan=left<=0?'<span class="done">Целта е постигната</span>':g.date?`Нужни са ${m$(left/monthsLeft(g.date))} на месец до ${fdate(g.date)}`:`Остават ${m$(left)}`;
@@ -622,7 +689,7 @@ $('#txForm').onsubmit=e=>{e.preventDefault();const a=num($('#txAmt').value);
  const src=$('#txSrc').value.trim().slice(0,40);if(txType==='in'&&!src){$('#txErr').textContent='Напиши откъде са парите.';$('#txSrc').focus();return}
  const id=editTx||uid(),old=D.tx[id]||{};
  closeSheets();
- change(()=>{D.tx[id]=Object.assign({},old,{type:txType,amt:a,cat:txCat,date:$('#txDate').value,note:$('#txNote').value.trim().slice(0,80),ts:old.ts||Date.now(),src:txType==='in'?src:undefined})},editTx?'Запазено':'Записано: '+(txType==='in'?'+':'−')+m$(a))};
+ change(()=>{D.tx[id]=Object.assign({},old,{type:txType,amt:a,cat:txCat,date:$('#txDate').value,note:$('#txNote').value.trim().slice(0,80),ts:old.ts||Date.now(),src:txType==='in'?src:undefined,pending:undefined})},editTx?'Запазено':'Записано: '+(txType==='in'?'+':'−')+m$(a))};
 $('#txDel').onclick=()=>{const id=editTx,old=D.tx[id];closeSheets();change(()=>delete D.tx[id],old.auto?'Отбелязано: без плащане този месец.':'Записът е изтрит.',()=>change(()=>D.tx[id]=old))};
 
 let rFreq='m',rType='out';
@@ -722,7 +789,7 @@ applyTheme(D.settings.theme||'emerald');
 document.addEventListener('click',e=>{
  if(e.target.closest('#walEdit')){walEditing=true;render();setTimeout(()=>{const i=$('#walIn');i&&i.focus()},50);return}
  if(e.target.closest('#walSave')){const v=num($('#walIn').value);if(!isFinite(v)){snack('Въведи сума.');return}
-  walEditing=false;change(()=>{D.settings.wallet={amt:v,date:K.dateStr(now()),ts:Date.now()}},'Портфейлът е настроен: '+m$(v))}
+  const fromFirst=!$('#walWhen')||$('#walWhen').value==='first';walEditing=false;change(()=>{D.settings.wallet=fromFirst?{amt:v,date:K.ymOf(now())+'-01',ts:0,v2:1}:{amt:v,date:K.dateStr(now()),ts:Date.now(),v2:1}},'Портфейлът е настроен: '+m$(v)+(fromFirst?' към 1-во число':''))}
 });
 
 let st;function snack(t,undo){$('#snackT').textContent=t;$('#snackU').hidden=!undo;$('#snackU').onclick=()=>{$('#snack').classList.remove('on');undo&&undo()};$('#snack').classList.add('on');clearTimeout(st);st=setTimeout(()=>$('#snack').classList.remove('on'),undo?6000:3200)}

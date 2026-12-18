@@ -146,4 +146,36 @@ test('wallet going below zero is flagged ahead of time', () => {
   assert.ok(A.some(a => a.key === 'wfut|2026-12-20' && a.sev === 'red'));
 });
 
+test('food and pocket money: monthly limit split into 4 weeks', () => {
+  const D = K.empty(); D.budgets.food = 400; D.budgets.pocket = 120;
+  out(D, 'a', '2026-12-08', 70, 'food'); out(D, 'b', '2026-12-10', 45, 'food'); out(D, 'c', '2026-12-03', 90, 'food');
+  const w = K.weekBudget(D, new Date(2026, 11, 12), 'food');
+  assert.strictEqual(w.limit, 100); assert.strictEqual(w.spent, 115); assert.strictEqual(w.label, '8–14.12');
+  assert.ok(K.alerts(D, new Date(2026, 11, 12)).some(a => a.key === 'wk|2026-12w2|food|over' && a.sev === 'red'));
+  assert.strictEqual(K.period(new Date(2026, 11, 30)).from, '2026-12-22');
+  assert.strictEqual(K.weekBudget(D, new Date(2026, 11, 12), 'pocket').left, 30);
+});
+
+test('new scheduled movements wait for confirmation; weekly report and Sunday 20:00 notification', () => {
+  const D = base(); D.rec.r1.start = D.rec.r2.start = '2026-12'; D.settings.wallet = { amt: 1000, date: '2026-12-01', ts: 0 };
+  K.catchUp(D, new Date(2026, 11, 6));
+  const rent = D.tx[D.posted['r1|2026-12']];
+  assert.strictEqual(rent.pending, true);
+  out(D, 'f', '2026-12-09', 60, 'food');
+  const R = K.weekReport(D, '2026-12-13');
+  assert.strictEqual(R.exp, 60); assert.strictEqual(R.walletStart, 600); assert.strictEqual(R.walletEnd, 540); assert.strictEqual(R.pending, 1);
+  const P = K.plan(D, new Date(2026, 11, 9, 12), []);
+  assert.ok(P.some(p => p.title === 'Седмичният отчет е готов' && new Date(p.at).getDay() === 0 && new Date(p.at).getHours() === 20));
+  assert.ok(P.some(p => p.title.includes('чака потвърждение')));
+});
+
+test('banker gives concrete, data-based nudges', () => {
+  const D = base(); D.budgets.food = 400; D.goals.g = { name: 'Резерв', target: 3000, saved: 0 };
+  inc(D, 'i', '2026-12-01', 2000);
+  K.catchUp(D, new Date(2026, 11, 9));
+  const B = K.banker(D, new Date(2026, 11, 9));
+  assert.ok(B.some(b => b.text.startsWith('Храна: остават 100')));
+  assert.ok(B.some(b => b.action && b.action.goal === 'g' && b.action.amt > 0));
+});
+
 console.log(n + ' checks passed');
